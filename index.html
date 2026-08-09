@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR Suite — Daily Inspection Console</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+  :root{
+    --bg-page:#eaf3fc;
+    --bg-panel:#ffffff;
+    --bg-panel-alt:#f2f9ff;
+    --line:#d5e6f6;
+    --line-soft:#e7f1fb;
+    --text-0:#122a41;
+    --text-1:#4c6c88;
+    --text-2:#8ba3ba;
+    --blue:#2f8fe0;
+    --blue-deep:#1f6fbf;
+    --blue-dim:rgba(47,143,224,0.10);
+    --blue-dim-strong:rgba(47,143,224,0.20);
+    --amber:#d68f24;
+    --amber-dim:rgba(214,143,36,0.12);
+    --red:#dd4f4f;
+    --red-dim:rgba(221,79,79,0.10);
+    --green:#2fa86a;
+    --green-dim:rgba(47,168,106,0.12);
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --shadow: 0 1px 3px rgba(18,42,65,0.06), 0 1px 2px rgba(18,42,65,0.04);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-page);color:var(--text-0);font-family:var(--sans);}
+  #app{max-width:1180px;margin:0 auto;padding:18px 18px 60px;}
+
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    border:1px solid var(--line);border-radius:12px;
+    background:linear-gradient(135deg,#ffffff 0%,#eaf5ff 100%);
+    padding:16px 22px;margin-bottom:14px;flex-wrap:wrap;gap:14px;
+    box-shadow:var(--shadow);
+  }
+  .topbar h1{font-size:16px;letter-spacing:.03em;margin:0 0 4px;font-family:var(--mono);color:var(--blue-deep);text-transform:uppercase;}
+  .topbar .sub{font-size:12px;color:var(--text-2);font-family:var(--mono);}
+  .led-strip{display:flex;gap:6px;align-items:center;}
+  .led{width:34px;text-align:center;}
+  .led .dot{width:11px;height:11px;border-radius:50%;margin:0 auto 4px;background:#dbe6f0;border:1px solid var(--line);transition:all .2s;}
+  .led .dot.pass{background:var(--blue);border-color:var(--blue-deep);}
+  .led .dot.fail{background:var(--red);border-color:#b73333;}
+  .led .dot.na{background:var(--amber);border-color:#a86f14;}
+  .led .cat-id{font-family:var(--mono);font-size:9px;color:var(--text-2);}
+
+  .tabs{display:flex;gap:6px;margin-bottom:16px;}
+  .tab-btn{
+    flex:1;padding:10px 14px;background:var(--bg-panel);border:1px solid var(--line);
+    color:var(--text-1);font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+    border-radius:9px;cursor:pointer;text-transform:uppercase;transition:all .15s;
+  }
+  .tab-btn.active{background:var(--blue-dim-strong);border-color:var(--blue);color:var(--blue-deep);font-weight:600;}
+  .tab-btn:hover:not(.active){border-color:var(--blue);color:var(--blue-deep);}
+
+  section[data-view]{display:none;}
+  section[data-view].active{display:block;}
+
+  .panel{background:var(--bg-panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .panel h2{font-family:var(--mono);font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--blue-deep);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line-soft);}
+
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:150px;}
+  .field label{font-size:11px;color:var(--text-2);font-family:var(--mono);text-transform:uppercase;}
+  input[type=text],input[type=date],input[type=password],select,textarea{
+    background:var(--bg-panel-alt);border:1px solid var(--line);color:var(--text-0);
+    padding:8px 10px;border-radius:7px;font-size:13.5px;font-family:var(--sans);
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;}
+  textarea{resize:vertical;min-height:36px;}
+
+  button{cursor:pointer;font-family:var(--sans);}
+  .btn{background:var(--bg-panel-alt);border:1px solid var(--line);color:var(--text-0);padding:9px 16px;border-radius:8px;font-size:13px;}
+  .btn:hover{border-color:var(--blue);color:var(--blue-deep);}
+  .btn-primary{background:var(--blue);border-color:var(--blue-deep);color:#fff;font-weight:600;}
+  .btn-primary:hover{background:var(--blue-deep);}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--text-1);}
+  .btn-danger{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+
+  .cat-card{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden;border-left:4px solid var(--text-2);background:var(--bg-panel);}
+  .cat-card.pass{border-left-color:var(--blue);}
+  .cat-card.fail{border-left-color:var(--red);}
+  .cat-card.na{border-left-color:var(--amber);}
+  .cat-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg-panel-alt);}
+  .cat-head .name{font-size:13px;font-weight:600;color:var(--text-0);}
+  .cat-head .name-en{font-size:10.5px;color:var(--text-2);font-family:var(--mono);margin-left:6px;}
+  .item-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line-soft);}
+  .item-row .label{font-size:13px;color:var(--text-1);}
+  .item-row .item-id{font-family:var(--mono);color:var(--text-2);font-size:11px;margin-right:6px;}
+  .seg{display:flex;gap:4px;flex-shrink:0;}
+  .seg button{
+    width:38px;padding:6px 0;font-size:11px;font-family:var(--mono);border-radius:6px;
+    border:1px solid var(--line);background:var(--bg-panel-alt);color:var(--text-2);
+  }
+  .seg button.sel-P.on{background:var(--blue-dim-strong);border-color:var(--blue);color:var(--blue-deep);}
+  .seg button.sel-F.on{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+  .seg button.sel-NA.on{background:var(--amber-dim);border-color:var(--amber);color:var(--amber);}
+
+  #issueRows .issue-row{display:grid;grid-template-columns:1fr 1.6fr 1.6fr 1fr auto;gap:8px;margin-bottom:8px;align-items:start;}
+  #issueRows .issue-row select,#issueRows .issue-row input,#issueRows .issue-row textarea{width:100%;}
+  .icon-btn{background:transparent;border:1px solid var(--line);color:var(--text-2);border-radius:7px;padding:7px 10px;font-size:12px;}
+  .icon-btn:hover{border-color:var(--red);color:var(--red);}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .kpi{background:var(--bg-panel-alt);border:1px solid var(--line);border-radius:9px;padding:14px;}
+  .kpi .val{font-family:var(--mono);font-size:26px;color:var(--blue-deep);}
+  .kpi .val.red{color:var(--red);}
+  .kpi .val.amber{color:var(--amber);}
+  .kpi .lbl{font-size:11px;color:var(--text-2);margin-top:4px;}
+
+  .chart-wrap{background:var(--bg-panel-alt);border:1px solid var(--line);border-radius:9px;padding:14px;margin-bottom:14px;}
+  .chart-wrap h3{margin:0 0 10px;font-size:12.5px;font-family:var(--mono);color:var(--text-1);text-transform:uppercase;}
+  .charts-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;}
+
+  table.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.data-table th{text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--text-2);text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line);}
+  table.data-table td{padding:7px 8px;border-bottom:1px solid var(--line-soft);color:var(--text-1);vertical-align:top;}
+  table.data-table tr:hover td{background:var(--bg-panel-alt);}
+  .tag-fail{color:var(--red);font-family:var(--mono);font-size:11px;}
+
+  .empty-msg{color:var(--text-2);font-size:12.5px;padding:18px;text-align:center;}
+  .save-status{font-size:12px;color:var(--text-2);font-family:var(--mono);margin-left:auto;}
+  .save-status.ok{color:var(--blue-deep);}
+  .warn-badge{background:var(--amber-dim);color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:2px 8px;font-size:11px;font-family:var(--mono);}
+
+  .chip-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--blue-dim);border:1px solid var(--line);color:var(--text-0);padding:6px 6px 6px 12px;border-radius:20px;font-size:13px;}
+  .chip button{background:transparent;border:none;color:var(--text-2);font-size:13px;cursor:pointer;border-radius:50%;width:20px;height:20px;line-height:1;}
+  .chip button:hover{color:var(--red);}
+  .settings-note{font-size:12px;color:var(--text-2);margin-top:-4px;margin-bottom:12px;}
+  .banner{border-radius:9px;padding:10px 14px;font-size:12.5px;margin-bottom:14px;border:1px solid;}
+  .banner.info{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-deep);}
+  .banner.warn{background:var(--amber-dim);border-color:var(--amber);color:#8a5c10;}
+  .banner.ok{background:var(--green-dim);border-color:var(--green);color:#1f7a4b;}
+  code.inline{background:var(--bg-panel-alt);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:var(--mono);font-size:12px;}
+
+  @media (max-width:720px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .charts-grid{grid-template-columns:1fr;}
+    #issueRows .issue-row{grid-template-columns:1fr;}
+    .led-strip{display:none;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="topbar">
+    <div>
+      <h1>IR Suite · Daily Inspection Console</h1>
+      <div class="sub">MiSIR — Interventional Radiology · Equipment Readiness Log</div>
+    </div>
+    <div class="led-strip" id="ledStrip"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="checklist">01 · บันทึกประจำวัน</button>
+    <button class="tab-btn" data-tab="dashboard">02 · แดชบอร์ด &amp; รายงาน</button>
+    <button class="tab-btn" data-tab="settings">03 · ตั้งค่า</button>
+  </div>
+
+  <!-- ============ CHECKLIST TAB ============ -->
+  <section data-view="checklist" class="active">
+
+    <div class="panel">
+      <h2>ข้อมูลการตรวจเช็ก</h2>
+      <div class="row">
+        <div class="field">
+          <label>วันที่ (Date)</label>
+          <input type="date" id="inDate">
+        </div>
+        <div class="field">
+          <label>ห้อง (Room No.)</label>
+          <select id="inRoom"><option value="">-- เลือกห้อง --</option></select>
+        </div>
+        <div class="field" style="min-width:auto;">
+          <button class="btn" id="btnLoadEntry">โหลดข้อมูลของวันนี้/ห้องนี้</button>
+        </div>
+        <div class="field" style="min-width:auto;">
+          <button class="btn btn-ghost" id="btnNewEntry">เริ่มบันทึกใหม่</button>
+        </div>
+        <div class="save-status" id="loadStatus"></div>
+      </div>
+    </div>
+
+    <div id="catContainer"></div>
+
+    <div class="panel">
+      <h2>บันทึกปัญหาที่พบและการแก้ไข (Issue Log)</h2>
+      <div id="issueRows"></div>
+      <button class="btn btn-ghost" id="btnAddIssue">+ เพิ่มรายการปัญหา</button>
+    </div>
+
+    <div class="panel">
+      <h2>การลงนามรับรองประจำวัน</h2>
+      <div class="row">
+        <div class="field">
+          <label>ผู้ตรวจเช็กประจำวัน (RT)</label>
+          <select id="inTechName"><option value="">-- เลือก --</option></select>
+        </div>
+        <div class="field">
+          <label>วันที่ลงนาม</label>
+          <input type="date" id="inTechDate">
+        </div>
+        <div class="field">
+          <label>ผู้ตรวจสอบ (Chief RT)</label>
+          <select id="inChiefName"><option value="">-- เลือก --</option></select>
+        </div>
+      </div>
+      <div class="settings-note">เพิ่ม/ลบรายชื่อได้ที่แท็บ "03 · ตั้งค่า"</div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end;">
+      <div class="save-status" id="saveStatus"></div>
+      <button class="btn btn-primary" id="btnSave">บันทึก Checklist</button>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD TAB ============ -->
+  <section data-view="dashboard">
+
+    <div class="panel">
+      <h2>ช่วงเวลาที่ต้องการสรุป</h2>
+      <div class="row">
+        <div class="field">
+          <label>ช่วงเวลา</label>
+          <select id="rangePreset">
+            <option value="thisMonth">เดือนนี้</option>
+            <option value="lastMonth">เดือนที่แล้ว</option>
+            <option value="last3">3 เดือนล่าสุด</option>
+            <option value="ytd">ตั้งแต่ต้นปี</option>
+            <option value="custom">กำหนดเอง</option>
+          </select>
+        </div>
+        <div class="field" id="customStartWrap" style="display:none;">
+          <label>จากวันที่</label>
+          <input type="date" id="rangeStart">
+        </div>
+        <div class="field" id="customEndWrap" style="display:none;">
+          <label>ถึงวันที่</label>
+          <input type="date" id="rangeEnd">
+        </div>
+        <div class="field">
+          <label>ห้อง</label>
+          <select id="roomFilter"><option value="">ทั้งหมด</option></select>
+        </div>
+        <div class="field" style="min-width:auto;">
+          <button class="btn" id="btnRefresh">โหลด/รีเฟรชข้อมูล</button>
+        </div>
+        <div class="field" style="min-width:auto;">
+          <button class="btn btn-primary" id="btnExport">⬇ ดาวน์โหลดรายงาน (.doc)</button>
+        </div>
+        <div class="save-status" id="dashStatus"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>ภาพรวม</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val" id="kpiTotal">–</div><div class="lbl">จำนวน Checklist ที่บันทึก</div></div>
+        <div class="kpi"><div class="val" id="kpiPassRate">–</div><div class="lbl">อัตราผ่านเกณฑ์เฉลี่ย (%)</div></div>
+        <div class="kpi"><div class="val red" id="kpiFails">–</div><div class="lbl">รายการ Fail สะสม</div></div>
+        <div class="kpi"><div class="val amber" id="kpiTopCat">–</div><div class="lbl">หมวดที่พบปัญหาบ่อยสุด</div></div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-wrap"><h3>จำนวน Fail แยกตามหมวดหมู่</h3><canvas id="chartFailCat" height="220"></canvas></div>
+      <div class="chart-wrap"><h3>สัดส่วนผลตรวจรวม (P / F / N-A)</h3><canvas id="chartDist" height="220"></canvas></div>
+    </div>
+    <div class="chart-wrap"><h3>แนวโน้มอัตราผ่านเกณฑ์รายวัน (%)</h3><canvas id="chartTrend" height="90"></canvas></div>
+
+    <div class="panel">
+      <h2>รายการปัญหาในช่วงเวลาที่เลือก (Issue Log)</h2>
+      <div id="issueTableWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
+
+  </section>
+
+  <!-- ============ SETTINGS TAB ============ -->
+  <section data-view="settings">
+
+    <div class="banner" id="storageBanner"></div>
+
+    <div class="panel">
+      <h2>รายชื่อผู้ตรวจเช็กประจำวัน (RT)</h2>
+      <div class="chip-list" id="techNameChips"></div>
+      <div class="row">
+        <div class="field"><label>เพิ่มชื่อใหม่</label><input type="text" id="newTechName" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="field" style="min-width:auto;"><button class="btn btn-primary" id="btnAddTech">+ เพิ่ม</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>รายชื่อผู้ตรวจสอบ (Chief RT)</h2>
+      <div class="chip-list" id="chiefNameChips"></div>
+      <div class="row">
+        <div class="field"><label>เพิ่มชื่อใหม่</label><input type="text" id="newChiefName" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="field" style="min-width:auto;"><button class="btn btn-primary" id="btnAddChief">+ เพิ่ม</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>รายการห้อง (Room No.)</h2>
+      <div class="chip-list" id="roomChips"></div>
+      <div class="row">
+        <div class="field"><label>เพิ่มห้องใหม่</label><input type="text" id="newRoom" placeholder="เช่น V3, N3, 11"></div>
+        <div class="field" style="min-width:auto;"><button class="btn btn-primary" id="btnAddRoom">+ เพิ่ม</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>การเชื่อมต่อฐานข้อมูล (Supabase)</h2>
+      <p style="font-size:13px;color:var(--text-1);line-height:1.7;">
+        ค่าเชื่อมต่อถูกกำหนดไว้ในไฟล์โค้ด (ตัวแปร <code class="inline">SUPABASE_URL</code> และ
+        <code class="inline">SUPABASE_ANON_KEY</code> ที่ด้านบนของสคริปต์) — หาได้จาก Supabase Dashboard
+        &rarr; Project Settings &rarr; API หากยังไม่ได้ตั้งค่า แอปจะสลับไปใช้ที่เก็บข้อมูลสำรองให้อัตโนมัติ
+        (ดูสถานะด้านบน)
+      </p>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   ตั้งค่าการเชื่อมต่อ Supabase ตรงนี้ ก่อน deploy ขึ้น Vercel
+   หาได้จาก Supabase Dashboard -> Project Settings -> API
+   - Project URL      -> ใส่ใน SUPABASE_URL
+   - anon public key  -> ใส่ใน SUPABASE_ANON_KEY
+   (anon key ออกแบบมาให้ฝังฝั่ง client ได้ — ความปลอดภัยคุมด้วย
+   RLS policy ในฐานข้อมูล ดู supabase_schema.sql ที่แนบมาด้วย)
+   ============================================================ */
+const SUPABASE_URL = 'https://vevayemrkyrlvnmdksky.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Ts1P_9tdSMBzLlXltifBXA_-mfvbMOp';
+
+const CATEGORIES = [
+  {id:'1', name:'ระบบสภาพแวดล้อม', nameEn:'Environment', items:[
+    {id:'1.1', label:'อุณหภูมิห้อง (18–22°C) และความชื้นสัมพัทธ์ (30–60%)'},
+    {id:'1.2', label:'ระบบไฟส่องสว่าง และไฟฉุกเฉินในห้องปฏิบัติการ'},
+  ]},
+  {id:'2', name:'เครื่อง DSA & ระบบกลไก', nameEn:'DSA & Mechanical', items:[
+    {id:'2.1', label:'สภาพสายเคเบิลใต้เตียง/รอบเครื่อง ไม่ฉีกขาด/ถูกทับ'},
+    {id:'2.2', label:'การเคลื่อนที่ของ C-Arm สมูท ไม่มีเสียงผิดปกติ'},
+    {id:'2.3', label:'การเคลื่อนที่ของเตียงและระบบล็อกเตียง'},
+    {id:'2.4', label:'จอมอนิเตอร์แขวนเพดาน เคลื่อนตัวดี สายล็อกแน่นหนา'},
+    {id:'2.5', label:'X-Ray Tube ไม่มีคราบน้ำมันหล่อเย็นรั่วซึม'},
+  ]},
+  {id:'3', name:'ระบบซอฟต์แวร์และภาพ', nameEn:'Software & Imaging', items:[
+    {id:'3.1', label:'Boot-up ระบบ DSA สมบูรณ์ ไม่พบ Error/Warning'},
+    {id:'3.2', label:'การเชื่อมต่อ Worklist (HIS/RIS) และ PACS'},
+    {id:'3.3', label:'ทดสอบ Fluoroscopy/Cine ภาพชัดเจน Collimator ปกติ'},
+  ]},
+  {id:'4', name:'เครื่องอัลตราซาวด์', nameEn:'Ultrasound', items:[
+    {id:'4.1', label:'หัวตรวจ (Probes) เลนส์ไม่แตก/สายไม่หักพับ'},
+    {id:'4.2', label:'หน้าจอและ Touchscreen/Buttons ตอบสนองปกติ'},
+    {id:'4.3', label:'คุณภาพภาพเบื้องต้น ไม่มี Dead Pixel/Artifact'},
+    {id:'4.4', label:'มี Probe Cover ปราศจากเชื้อ และ US Gel พร้อมใช้'},
+  ]},
+  {id:'5', name:'เครื่องฉีดสารทึบรังสี', nameEn:'Contrast Injector', items:[
+    {id:'5.1', label:'ระบบไฟฟ้าและการ Boot-up เครื่อง Injector สมบูรณ์'},
+    {id:'5.2', label:'การขยับก้านฉีด (Ram Motor) และปุ่มควบคุมปกติ'},
+    {id:'5.3', label:'Heater Jacket (สารทึบรังสี) ทำงานปกติ'},
+  ]},
+  {id:'6', name:'อุปกรณ์ป้องกันรังสี & ความปลอดภัย', nameEn:'Radiation Safety', items:[
+    {id:'6.1', label:'กระจก/ฉากตะกั่วป้องกันรังสี สภาพดี'},
+    {id:'6.3', label:'สวิตช์หยุดฉุกเฉิน (Emergency Stop) พร้อมใช้งาน'},
+  ]},
+];
+const ALL_ITEMS = CATEGORIES.flatMap(c => c.items.map(i => ({...i, catId:c.id, catName:c.name})));
+const DEFAULT_ROOMS = ['V1','V2','N1','N2','10','OR'];
+
+let currentEntry = null;
+let allEntries = [];
+let charts = {};
+let techNames = [];
+let chiefNames = [];
+let rooms = [];
+
+/* ---------------- DB layer: Supabase (primary) with fallback ---------------- */
+const DB = (function(){
+  let mode = 'local'; // 'supabase' | 'cloud' | 'local'
+  let client = null;
+  const supaConfigured = SUPABASE_URL && SUPABASE_ANON_KEY &&
+    SUPABASE_URL.indexOf('YOUR_SUPABASE') === -1 && SUPABASE_ANON_KEY.indexOf('YOUR_SUPABASE') === -1;
+  if(supaConfigured && typeof window.supabase !== 'undefined'){
+    try{ client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); mode = 'supabase'; }
+    catch(e){ console.error('Supabase init failed', e); }
+  }
+  if(mode !== 'supabase' && typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function'){
+    mode = 'cloud';
+  }
+  return {mode, client};
+})();
+
+/* Generic key-value fallback used when Supabase isn't configured (Claude cloud storage, else localStorage) */
+const KV = {
+  LS_PREFIX: 'ir_ckl_v1__',
+  async get(key){
+    if(DB.mode==='cloud'){ try{ const r = await window.storage.get(key, true); return r ? r.value : null; }catch(e){ return null; } }
+    try{ return localStorage.getItem(this.LS_PREFIX+key); }catch(e){ return null; }
+  },
+  async set(key, value){
+    if(DB.mode==='cloud'){ try{ await window.storage.set(key, value, true); return true; }catch(e){ console.error(e); return false; } }
+    try{ localStorage.setItem(this.LS_PREFIX+key, value); return true; }catch(e){ console.error(e); return false; }
+  },
+  async listKeys(prefix){
+    if(DB.mode==='cloud'){ try{ const r = await window.storage.list(prefix, true); return (r && r.keys) ? r.keys : []; }catch(e){ return []; } }
+    try{
+      const out = [];
+      for(let i=0;i<localStorage.length;i++){
+        const k = localStorage.key(i);
+        if(k && k.startsWith(this.LS_PREFIX+prefix)) out.push(k.slice(this.LS_PREFIX.length));
+      }
+      return out;
+    }catch(e){ return []; }
+  }
+};
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function blankEntry(date, room){
+  const items = {}; ALL_ITEMS.forEach(i => items[i.id] = null);
+  return {date, room, items, issues: [], techName:'', techDate:todayStr(), chiefName:''};
+}
+
+/* ---------------- Entry <-> Supabase row mapping ---------------- */
+function rowToEntry(row){
+  return {
+    date: row.date, room: row.room || '', items: row.items || {}, issues: row.issues || [],
+    techName: row.tech_name || '', techDate: row.tech_date || todayStr(), chiefName: row.chief_name || '',
+    month: row.month, savedAt: row.saved_at
+  };
+}
+function entryToRow(entry){
+  return {
+    date: entry.date, room: entry.room || '', items: entry.items || {}, issues: entry.issues || [],
+    tech_name: entry.techName || '', tech_date: entry.techDate || null, chief_name: entry.chiefName || '',
+    month: entry.month || entry.date.slice(0,7), saved_at: new Date().toISOString()
+  };
+}
+
+/* ---------------- Entry storage ---------------- */
+async function dbSaveEntry(entry){
+  if(DB.mode === 'supabase'){
+    const row = entryToRow(entry);
+    const {error} = await DB.client.from('checklist_entries').upsert(row, {onConflict:'date,room'});
+    if(error){ console.error(error); return false; }
+    return true;
+  }
+  const key = `entry:${entry.date}:${entry.room || 'NA'}`;
+  return KV.set(key, JSON.stringify(entry));
+}
+async function dbGetEntry(date, room){
+  if(DB.mode === 'supabase'){
+    const {data, error} = await DB.client.from('checklist_entries').select('*').eq('date', date).eq('room', room || '').maybeSingle();
+    if(error){ console.error(error); return null; }
+    return data ? rowToEntry(data) : null;
+  }
+  const key = `entry:${date}:${room || 'NA'}`;
+  const v = await KV.get(key);
+  return v ? JSON.parse(v) : null;
+}
+async function dbListAllEntries(){
+  if(DB.mode === 'supabase'){
+    const {data, error} = await DB.client.from('checklist_entries').select('*').order('date', {ascending:true});
+    if(error){ console.error(error); return []; }
+    return data.map(rowToEntry);
+  }
+  const keys = await KV.listKeys('entry:');
+  const out = [];
+  for(const k of keys){ const v = await KV.get(k); if(v){ try{ out.push(JSON.parse(v)); }catch(e){} } }
+  return out;
+}
+
+/* ---------------- Settings storage ---------------- */
+async function dbGetSettings(){
+  if(DB.mode === 'supabase'){
+    const {data, error} = await DB.client.from('app_settings').select('*').eq('id',1).maybeSingle();
+    if(error || !data) return {techNames:[], chiefNames:[], rooms:DEFAULT_ROOMS.slice()};
+    return {
+      techNames: data.tech_names || [],
+      chiefNames: data.chief_names || [],
+      rooms: (data.rooms && data.rooms.length) ? data.rooms : DEFAULT_ROOMS.slice()
+    };
+  }
+  const t = await KV.get('settings:techNames');
+  const c = await KV.get('settings:chiefNames');
+  const r = await KV.get('settings:rooms');
+  return {
+    techNames: t ? JSON.parse(t) : [],
+    chiefNames: c ? JSON.parse(c) : [],
+    rooms: r ? JSON.parse(r) : DEFAULT_ROOMS.slice()
+  };
+}
+async function dbSaveSettingsPatch(patch){
+  if(DB.mode === 'supabase'){
+    const row = {id:1};
+    if('techNames' in patch) row.tech_names = patch.techNames;
+    if('chiefNames' in patch) row.chief_names = patch.chiefNames;
+    if('rooms' in patch) row.rooms = patch.rooms;
+    const {error} = await DB.client.from('app_settings').upsert(row, {onConflict:'id'});
+    if(error) console.error(error);
+    return !error;
+  }
+  if('techNames' in patch) await KV.set('settings:techNames', JSON.stringify(patch.techNames));
+  if('chiefNames' in patch) await KV.set('settings:chiefNames', JSON.stringify(patch.chiefNames));
+  if('rooms' in patch) await KV.set('settings:rooms', JSON.stringify(patch.rooms));
+  return true;
+}
+
+async function loadAllSettings(){
+  const s = await dbGetSettings();
+  techNames = s.techNames; chiefNames = s.chiefNames; rooms = s.rooms;
+  renderSettingsChips();
+  populateDropdownsFromSettings();
+}
+
+function renderChipList(containerId, list, onRemove){
+  const el = document.getElementById(containerId);
+  if(!list.length){ el.innerHTML = '<span class="settings-note">ยังไม่มีรายการ — เพิ่มด้านล่าง</span>'; return; }
+  el.innerHTML = list.map((name, idx) => `<span class="chip">${name}<button data-idx="${idx}">×</button></span>`).join('');
+  el.querySelectorAll('button[data-idx]').forEach(btn => {
+    btn.addEventListener('click', () => onRemove(parseInt(btn.dataset.idx,10)));
+  });
+}
+function renderSettingsChips(){
+  renderChipList('techNameChips', techNames, async (idx) => {
+    techNames.splice(idx,1); await dbSaveSettingsPatch({techNames});
+    renderSettingsChips(); populateDropdownsFromSettings();
+  });
+  renderChipList('chiefNameChips', chiefNames, async (idx) => {
+    chiefNames.splice(idx,1); await dbSaveSettingsPatch({chiefNames});
+    renderSettingsChips(); populateDropdownsFromSettings();
+  });
+  renderChipList('roomChips', rooms, async (idx) => {
+    rooms.splice(idx,1); await dbSaveSettingsPatch({rooms});
+    renderSettingsChips(); populateDropdownsFromSettings();
+  });
+}
+
+document.getElementById('btnAddTech').addEventListener('click', async () => {
+  const inp = document.getElementById('newTechName');
+  const val = inp.value.trim();
+  if(!val || techNames.includes(val)) { inp.value=''; return; }
+  techNames.push(val); await dbSaveSettingsPatch({techNames});
+  inp.value=''; renderSettingsChips(); populateDropdownsFromSettings();
+});
+document.getElementById('btnAddChief').addEventListener('click', async () => {
+  const inp = document.getElementById('newChiefName');
+  const val = inp.value.trim();
+  if(!val || chiefNames.includes(val)) { inp.value=''; return; }
+  chiefNames.push(val); await dbSaveSettingsPatch({chiefNames});
+  inp.value=''; renderSettingsChips(); populateDropdownsFromSettings();
+});
+document.getElementById('btnAddRoom').addEventListener('click', async () => {
+  const inp = document.getElementById('newRoom');
+  const val = inp.value.trim();
+  if(!val || rooms.includes(val)) { inp.value=''; return; }
+  rooms.push(val); await dbSaveSettingsPatch({rooms});
+  inp.value=''; renderSettingsChips(); populateDropdownsFromSettings();
+});
+
+function setSelectValue(sel, value){
+  if(value && ![...sel.options].some(o => o.value === value)){
+    const opt = document.createElement('option');
+    opt.value = value; opt.textContent = value + ' (ไม่อยู่ในรายการ)';
+    sel.appendChild(opt);
+  }
+  sel.value = value || '';
+}
+
+function populateDropdownsFromSettings(){
+  const techSel = document.getElementById('inTechName');
+  const curTech = techSel.value;
+  techSel.innerHTML = '<option value="">-- เลือก --</option>' + techNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  setSelectValue(techSel, curTech);
+
+  const chiefSel = document.getElementById('inChiefName');
+  const curChief = chiefSel.value;
+  chiefSel.innerHTML = '<option value="">-- เลือก --</option>' + chiefNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  setSelectValue(chiefSel, curChief);
+
+  const roomSel = document.getElementById('inRoom');
+  const curRoom = roomSel.value;
+  roomSel.innerHTML = '<option value="">-- เลือกห้อง --</option>' + rooms.map(r=>`<option value="${r}">ห้อง ${r}</option>`).join('');
+  setSelectValue(roomSel, curRoom);
+
+  populateRoomFilter();
+}
+
+/* ---------------- Checklist tab ---------------- */
+function renderChecklistForm(){
+  const container = document.getElementById('catContainer');
+  container.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.id = 'cat-' + cat.id;
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = `<span class="name">${cat.id}. ${cat.name} <span class="name-en">${cat.nameEn}</span></span>`;
+    card.appendChild(head);
+    cat.items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <div class="label"><span class="item-id">${it.id}</span>${it.label}</div>
+        <div class="seg" data-item="${it.id}">
+          <button data-val="P" class="sel-P">P</button>
+          <button data-val="F" class="sel-F">F</button>
+          <button data-val="NA" class="sel-NA">N/A</button>
+        </div>`;
+      card.appendChild(row);
+    });
+    container.appendChild(card);
+  });
+  container.querySelectorAll('.seg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const seg = btn.parentElement;
+      const itemId = seg.dataset.item;
+      const val = btn.dataset.val;
+      currentEntry.items[itemId] = (currentEntry.items[itemId] === val) ? null : val;
+      refreshItemUI();
+      renderLedStrip();
+    });
+  });
+  refreshItemUI();
+}
+function refreshItemUI(){
+  ALL_ITEMS.forEach(it => {
+    const seg = document.querySelector(`.seg[data-item="${it.id}"]`);
+    if(!seg) return;
+    seg.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+    const val = currentEntry.items[it.id];
+    if(val){ seg.querySelector(`button[data-val="${val}"]`).classList.add('on'); }
+  });
+  CATEGORIES.forEach(cat => {
+    const vals = cat.items.map(i => currentEntry.items[i.id]);
+    const card = document.getElementById('cat-'+cat.id);
+    card.classList.remove('pass','fail','na');
+    if(vals.some(v=>v==='F')) card.classList.add('fail');
+    else if(vals.every(v=>v==='P') && vals.length) card.classList.add('pass');
+    else if(vals.some(v=>v==='NA')) card.classList.add('na');
+  });
+}
+function renderLedStrip(){
+  const strip = document.getElementById('ledStrip');
+  strip.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const vals = cat.items.map(i => currentEntry ? currentEntry.items[i.id] : null);
+    let cls = '';
+    if(vals.some(v=>v==='F')) cls='fail';
+    else if(vals.length && vals.every(v=>v==='P')) cls='pass';
+    else if(vals.some(v=>v==='NA')) cls='na';
+    const el = document.createElement('div');
+    el.className = 'led';
+    el.innerHTML = `<div class="dot ${cls}"></div><div class="cat-id">${cat.id}</div>`;
+    strip.appendChild(el);
+  });
+}
+
+function renderIssueRows(){
+  const wrap = document.getElementById('issueRows');
+  wrap.innerHTML = '';
+  currentEntry.issues.forEach((iss, idx) => {
+    const row = document.createElement('div');
+    row.className = 'issue-row';
+    const opts = ALL_ITEMS.map(i => `<option value="${i.id}" ${iss.item===i.id?'selected':''}>${i.id} ${i.label.slice(0,28)}...</option>`).join('');
+    row.innerHTML = `
+      <select data-f="item"><option value="">-- เลือกรายการ --</option>${opts}</select>
+      <textarea data-f="detail" placeholder="รายละเอียดปัญหา">${iss.detail||''}</textarea>
+      <textarea data-f="action" placeholder="การแก้ไข/แจ้งซ่อม">${iss.action||''}</textarea>
+      <input type="text" data-f="recorder" placeholder="ผู้บันทึก" value="${iss.recorder||''}">
+      <button class="icon-btn" data-del="${idx}">✕</button>`;
+    row.querySelectorAll('[data-f]').forEach(el => {
+      el.addEventListener('input', () => { currentEntry.issues[idx][el.dataset.f] = el.value; });
+    });
+    row.querySelector('[data-del]').addEventListener('click', () => {
+      currentEntry.issues.splice(idx,1); renderIssueRows();
+    });
+    wrap.appendChild(row);
+  });
+}
+
+document.getElementById('btnAddIssue').addEventListener('click', () => {
+  currentEntry.issues.push({item:'',detail:'',action:'',recorder:''});
+  renderIssueRows();
+});
+
+document.getElementById('btnNewEntry').addEventListener('click', () => {
+  const date = document.getElementById('inDate').value || todayStr();
+  const room = document.getElementById('inRoom').value;
+  currentEntry = blankEntry(date, room);
+  document.getElementById('inTechDate').value = currentEntry.techDate;
+  document.getElementById('inTechName').value = '';
+  document.getElementById('inChiefName').value = '';
+  renderChecklistForm(); renderIssueRows(); renderLedStrip();
+  setLoadStatus('เริ่มบันทึกใหม่แล้ว', false);
+});
+
+document.getElementById('btnLoadEntry').addEventListener('click', async () => {
+  const date = document.getElementById('inDate').value || todayStr();
+  const room = document.getElementById('inRoom').value;
+  setLoadStatus('กำลังโหลด...', false);
+  const found = await dbGetEntry(date, room);
+  if(found){
+    currentEntry = found;
+    ALL_ITEMS.forEach(i => { if(!(i.id in currentEntry.items)) currentEntry.items[i.id]=null; });
+    if(!currentEntry.issues) currentEntry.issues=[];
+    setSelectValue(document.getElementById('inTechName'), currentEntry.techName||'');
+    document.getElementById('inTechDate').value = currentEntry.techDate||todayStr();
+    setSelectValue(document.getElementById('inChiefName'), currentEntry.chiefName||'');
+    setLoadStatus('พบข้อมูล — โหลดสำเร็จ', true);
+  } else {
+    currentEntry = blankEntry(date, room);
+    document.getElementById('inTechName').value='';
+    document.getElementById('inChiefName').value='';
+    document.getElementById('inTechDate').value = todayStr();
+    setLoadStatus('ยังไม่มีข้อมูลของวัน/ห้องนี้ — เริ่มบันทึกใหม่', false);
+  }
+  renderChecklistForm(); renderIssueRows(); renderLedStrip();
+});
+
+function setLoadStatus(msg, ok){
+  const el = document.getElementById('loadStatus');
+  el.textContent = msg; el.className = 'save-status' + (ok?' ok':'');
+}
+function setSaveStatus(msg, ok){
+  const el = document.getElementById('saveStatus');
+  el.textContent = msg; el.className = 'save-status' + (ok?' ok':'');
+}
+
+document.getElementById('btnSave').addEventListener('click', async () => {
+  if(!currentEntry) return;
+  currentEntry.date = document.getElementById('inDate').value || todayStr();
+  currentEntry.room = document.getElementById('inRoom').value;
+  currentEntry.techName = document.getElementById('inTechName').value;
+  currentEntry.techDate = document.getElementById('inTechDate').value || todayStr();
+  currentEntry.chiefName = document.getElementById('inChiefName').value;
+  currentEntry.month = currentEntry.date.slice(0,7);
+  currentEntry.savedAt = new Date().toISOString();
+  setSaveStatus('กำลังบันทึก...', false);
+  const ok = await dbSaveEntry(currentEntry);
+  setSaveStatus(ok ? '✓ บันทึกสำเร็จ' : '✗ บันทึกไม่สำเร็จ ลองอีกครั้ง', ok);
+});
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section[data-view]').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelector(`section[data-view="${btn.dataset.tab}"]`).classList.add('active');
+    if(btn.dataset.tab === 'dashboard') refreshDashboard();
+  });
+});
+
+/* ---------------- Dashboard ---------------- */
+document.getElementById('rangePreset').addEventListener('change', (e) => {
+  const isCustom = e.target.value === 'custom';
+  document.getElementById('customStartWrap').style.display = isCustom ? 'flex' : 'none';
+  document.getElementById('customEndWrap').style.display = isCustom ? 'flex' : 'none';
+  computeAndRender();
+});
+document.getElementById('rangeStart').addEventListener('change', computeAndRender);
+document.getElementById('rangeEnd').addEventListener('change', computeAndRender);
+document.getElementById('roomFilter').addEventListener('change', computeAndRender);
+document.getElementById('btnRefresh').addEventListener('click', refreshDashboard);
+document.getElementById('btnExport').addEventListener('click', exportWordReport);
+
+function getRangeBounds(){
+  const preset = document.getElementById('rangePreset').value;
+  const now = new Date();
+  let start, end;
+  if(preset === 'thisMonth'){
+    start = new Date(now.getFullYear(), now.getMonth(), 1);
+    end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  } else if(preset === 'lastMonth'){
+    start = new Date(now.getFullYear(), now.getMonth()-1, 1);
+    end = new Date(now.getFullYear(), now.getMonth(), 0);
+  } else if(preset === 'last3'){
+    start = new Date(now.getFullYear(), now.getMonth()-2, 1);
+    end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  } else if(preset === 'ytd'){
+    start = new Date(now.getFullYear(), 0, 1);
+    end = now;
+  } else {
+    const s = document.getElementById('rangeStart').value;
+    const e = document.getElementById('rangeEnd').value;
+    start = s ? new Date(s) : new Date(now.getFullYear(), now.getMonth(), 1);
+    end = e ? new Date(e) : now;
+  }
+  const fmt = d => d.toISOString().slice(0,10);
+  return {start: fmt(start), end: fmt(end), presetLabel: presetLabel(preset, start, end)};
+}
+function presetLabel(preset, start, end){
+  const opts = {year:'numeric', month:'long'};
+  if(preset==='thisMonth' || preset==='lastMonth') return start.toLocaleDateString('th-TH', opts);
+  const s = start.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
+  const e = end.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
+  return `${s} – ${e}`;
+}
+
+async function refreshDashboard(){
+  document.getElementById('dashStatus').textContent = 'กำลังโหลดข้อมูล...';
+  allEntries = await dbListAllEntries();
+  populateRoomFilter();
+  document.getElementById('dashStatus').textContent = `โหลดแล้ว ${allEntries.length} รายการ`;
+  computeAndRender();
+}
+function populateRoomFilter(){
+  const sel = document.getElementById('roomFilter');
+  const current = sel.value;
+  const entryRooms = allEntries.map(e => e.room).filter(Boolean);
+  const union = [...new Set([...rooms, ...entryRooms])].sort();
+  sel.innerHTML = '<option value="">ทั้งหมด</option>' + union.map(r=>`<option value="${r}">ห้อง ${r}</option>`).join('');
+  sel.value = current;
+}
+
+function filteredEntries(){
+  const {start, end} = getRangeBounds();
+  const room = document.getElementById('roomFilter').value;
+  return allEntries.filter(e => e.date >= start && e.date <= end && (!room || e.room === room))
+                    .sort((a,b)=> a.date.localeCompare(b.date));
+}
+
+function computeAndRender(){
+  const entries = filteredEntries();
+  const {presetLabel:label} = getRangeBounds();
+
+  let totalP=0, totalF=0, totalNA=0;
+  const catFail = {}; CATEGORIES.forEach(c=>catFail[c.id]=0);
+  const dailyStats = {};
+  entries.forEach(e => {
+    let dp=0, df=0, dna=0;
+    ALL_ITEMS.forEach(it => {
+      const v = e.items ? e.items[it.id] : null;
+      if(v==='P'){totalP++; dp++;}
+      else if(v==='F'){totalF++; df++; catFail[it.catId]++;}
+      else if(v==='NA'){totalNA++; dna++;}
+    });
+    dailyStats[e.date] = {p:dp, f:df, na:dna};
+  });
+  const totalAnswered = totalP+totalF+totalNA;
+  const passRate = totalAnswered ? Math.round((totalP/totalAnswered)*1000)/10 : 0;
+  const topCatId = Object.entries(catFail).sort((a,b)=>b[1]-a[1])[0];
+  const topCatName = (topCatId && topCatId[1]>0) ? CATEGORIES.find(c=>c.id===topCatId[0]).name : '–';
+
+  document.getElementById('kpiTotal').textContent = entries.length;
+  document.getElementById('kpiPassRate').textContent = passRate + '%';
+  document.getElementById('kpiFails').textContent = totalF;
+  document.getElementById('kpiTopCat').textContent = topCatName;
+
+  renderCharts(catFail, {p:totalP,f:totalF,na:totalNA}, dailyStats);
+  renderIssueTable(entries);
+  window.__dashState = {entries, label, catFail, totals:{p:totalP,f:totalF,na:totalNA}, passRate, topCatName};
+}
+
+function renderCharts(catFail, totals, dailyStats){
+  const gridColor = '#e7f1fb';
+  const tickColor = '#4c6c88';
+  const catLabels = CATEGORIES.map(c=>c.id+'. '+c.nameEn);
+  const catData = CATEGORIES.map(c=>catFail[c.id]);
+  const ctx1 = document.getElementById('chartFailCat');
+  if(charts.cat) charts.cat.destroy();
+  charts.cat = new Chart(ctx1, {
+    type:'bar',
+    data:{labels:catLabels, datasets:[{label:'Fail', data:catData, backgroundColor:'#dd4f4f', borderRadius:4}]},
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:tickColor, font:{size:10}}, grid:{color:gridColor}},
+      y:{ticks:{color:tickColor, stepSize:1}, grid:{color:gridColor}, beginAtZero:true}
+    }}
+  });
+
+  const ctx2 = document.getElementById('chartDist');
+  if(charts.dist) charts.dist.destroy();
+  charts.dist = new Chart(ctx2, {
+    type:'doughnut',
+    data:{labels:['Pass','Fail','N/A'], datasets:[{data:[totals.p,totals.f,totals.na], backgroundColor:['#2f8fe0','#dd4f4f','#d68f24']}]},
+    options:{responsive:true, plugins:{legend:{position:'bottom', labels:{color:'#122a41', font:{size:11}}}}}
+  });
+
+  const dates = Object.keys(dailyStats).sort();
+  const trend = dates.map(d => {
+    const s = dailyStats[d]; const tot = s.p+s.f+s.na;
+    return tot ? Math.round((s.p/tot)*1000)/10 : null;
+  });
+  const ctx3 = document.getElementById('chartTrend');
+  if(charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(ctx3, {
+    type:'line',
+    data:{labels:dates, datasets:[{label:'Pass rate %', data:trend, borderColor:'#2f8fe0', backgroundColor:'rgba(47,143,224,0.14)', fill:true, tension:.25, pointRadius:3}]},
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:tickColor, font:{size:10}}, grid:{color:gridColor}},
+      y:{ticks:{color:tickColor}, grid:{color:gridColor}, min:0, max:100}
+    }}
+  });
+}
+
+function renderIssueTable(entries){
+  const wrap = document.getElementById('issueTableWrap');
+  const rows = [];
+  entries.forEach(e => (e.issues||[]).forEach(iss => {
+    if(!iss.detail && !iss.item) return;
+    rows.push({date:e.date, room:e.room, item:iss.item, detail:iss.detail, action:iss.action, recorder:iss.recorder});
+  }));
+  if(!rows.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีรายการปัญหาในช่วงเวลานี้</div>'; return; }
+  wrap.innerHTML = `<table class="data-table"><thead><tr>
+    <th>วันที่</th><th>ห้อง</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th>
+    </tr></thead><tbody>${rows.map(r=>`<tr>
+      <td>${r.date}</td><td>${r.room||'-'}</td><td class="tag-fail">${r.item||'-'}</td>
+      <td>${r.detail||'-'}</td><td>${r.action||'-'}</td><td>${r.recorder||'-'}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------------- Word (.doc) export ---------------- */
+function exportWordReport(){
+  const st = window.__dashState;
+  if(!st || !st.entries.length){ alert('ไม่มีข้อมูลในช่วงเวลาที่เลือก'); return; }
+
+  const chartImgs = {
+    cat: charts.cat ? charts.cat.toBase64Image() : '',
+    dist: charts.dist ? charts.dist.toBase64Image() : '',
+    trend: charts.trend ? charts.trend.toBase64Image() : ''
+  };
+
+  const issueRowsHtml = [];
+  st.entries.forEach(e => (e.issues||[]).forEach(iss => {
+    if(!iss.detail && !iss.item) return;
+    issueRowsHtml.push(`<tr>
+      <td>${e.date}</td><td>${e.room||'-'}</td><td>${iss.item||'-'}</td>
+      <td>${iss.detail||'-'}</td><td>${iss.action||'-'}</td><td>${iss.recorder||'-'}</td></tr>`);
+  }));
+
+  const catFailRows = CATEGORIES.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td style="text-align:center;">${st.catFail[c.id]}</td></tr>`).join('');
+
+  const html = `
+  <div style="font-family:'Tahoma','Angsana New',sans-serif;font-size:14px;color:#111;">
+    <h2 style="margin-bottom:2px;">รายงานสรุปผลการตรวจเช็กความพร้อมอุปกรณ์ประจำวัน</h2>
+    <h3 style="margin-top:2px;color:#444;">ห้องปฏิบัติการรังสีร่วมรักษา (MiSIR)</h3>
+    <p><b>ช่วงเวลา:</b> ${st.label} &nbsp;&nbsp; <b>วันที่ออกรายงาน:</b> ${new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}</p>
+
+    <h3>1. สรุปภาพรวม</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr><td><b>จำนวน Checklist ที่บันทึก</b></td><td>${st.entries.length}</td></tr>
+      <tr><td><b>อัตราผ่านเกณฑ์เฉลี่ย (%)</b></td><td>${st.passRate}%</td></tr>
+      <tr><td><b>รายการ Fail สะสม</b></td><td>${st.totals.f}</td></tr>
+      <tr><td><b>รายการ N/A สะสม</b></td><td>${st.totals.na}</td></tr>
+      <tr><td><b>หมวดที่พบปัญหาบ่อยที่สุด</b></td><td>${st.topCatName}</td></tr>
+    </table>
+
+    <h3>2. จำนวนรายการ Fail แยกตามหมวดหมู่</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr style="background:#eee;"><th>หมวด</th><th>ชื่อหมวดหมู่</th><th>จำนวน Fail</th></tr>
+      ${catFailRows}
+    </table>
+
+    <h3>3. กราฟสรุป</h3>
+    ${chartImgs.cat ? `<p><b>Fail แยกตามหมวดหมู่</b></p><img src="${chartImgs.cat}" style="width:520px;"/>` : ''}
+    ${chartImgs.dist ? `<p><b>สัดส่วนผลตรวจรวม</b></p><img src="${chartImgs.dist}" style="width:400px;"/>` : ''}
+    ${chartImgs.trend ? `<p><b>แนวโน้มอัตราผ่านเกณฑ์รายวัน</b></p><img src="${chartImgs.trend}" style="width:600px;"/>` : ''}
+
+    <h3>4. บันทึกปัญหาที่พบและการแก้ไข</h3>
+    ${issueRowsHtml.length ? `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th></tr>
+      ${issueRowsHtml.join('')}
+    </table>` : '<p>ไม่มีรายการปัญหาที่บันทึกในช่วงเวลานี้</p>'}
+
+    <h3 style="margin-top:30px;">5. การรับรองรายงาน</h3>
+    <table style="width:100%;margin-top:20px;">
+      <tr>
+        <td style="width:50%;">ผู้จัดทำรายงาน: ....................................................<br><br>วันที่: ......./......./.......</td>
+        <td style="width:50%;">ผู้ตรวจสอบ/หัวหน้าห้องรังสี (Chief RT): ....................................................<br><br>วันที่: ......./......./.......</td>
+      </tr>
+    </table>
+  </div>`;
+
+  const pre = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>IR Report</title></head><body>";
+  const post = "</body></html>";
+  const full = pre + html + post;
+  const blob = new Blob(['\ufeff', full], {type:'application/msword'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const fname = `IR_Checklist_Report_${st.label.replace(/\s+/g,'_')}.doc`;
+  a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- Init ---------------- */
+(async function init(){
+  document.getElementById('inDate').value = todayStr();
+  document.getElementById('inTechDate').value = todayStr();
+
+  const banner = document.getElementById('storageBanner');
+  if(DB.mode === 'supabase'){
+    banner.className = 'banner ok';
+    banner.textContent = '✓ เชื่อมต่อ Supabase แล้ว — ข้อมูลทุกคนที่เปิดแอปนี้ (ทุกเครื่อง ทุกเบราว์เซอร์) จะเห็นชุดเดียวกันแบบเรียลไทม์';
+  } else if(DB.mode === 'cloud'){
+    banner.className = 'banner info';
+    banner.textContent = 'ยังไม่ได้ตั้งค่า Supabase — กำลังใช้ shared storage ของ Claude ชั่วคราว (ใช้ได้เฉพาะตอนเปิดผ่าน Claude.ai) หลัง deploy ขึ้น Vercel ให้ใส่ SUPABASE_URL / SUPABASE_ANON_KEY ในโค้ด แล้วรัน supabase_schema.sql ในโปรเจกต์ Supabase ก่อน';
+  } else {
+    banner.className = 'banner warn';
+    banner.textContent = '⚠ ยังไม่ได้ตั้งค่า Supabase — ข้อมูลจะถูกเก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น (ไม่ sync ข้ามเครื่อง/ผู้ใช้) ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY ในโค้ด แล้วรัน supabase_schema.sql ในโปรเจกต์ Supabase เพื่อเปิดใช้ฐานข้อมูลจริง';
+  }
+
+  await loadAllSettings();
+
+  currentEntry = blankEntry(todayStr(), '');
+  renderChecklistForm();
+  renderIssueRows();
+  renderLedStrip();
+
+  allEntries = await dbListAllEntries();
+  populateRoomFilter();
+
+  const found = await dbGetEntry(todayStr(), '');
+  if(found){
+    currentEntry = found;
+    ALL_ITEMS.forEach(i => { if(!(i.id in currentEntry.items)) currentEntry.items[i.id]=null; });
+    if(!currentEntry.issues) currentEntry.issues=[];
+    setSelectValue(document.getElementById('inTechName'), currentEntry.techName||'');
+    document.getElementById('inTechDate').value = currentEntry.techDate||todayStr();
+    setSelectValue(document.getElementById('inChiefName'), currentEntry.chiefName||'');
+    renderChecklistForm(); renderIssueRows(); renderLedStrip();
+  }
+})();
+</script>
+</body>
+</html>
