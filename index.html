@@ -6,6 +6,7 @@
 <title>IR Suite — Daily Inspection Console</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root{
     --bg-page:#eaf3fc;
@@ -257,6 +258,9 @@
         <div class="field" style="min-width:auto;">
           <button class="btn btn-primary" id="btnExport">⬇ ดาวน์โหลดรายงาน (.doc)</button>
         </div>
+        <div class="field" style="min-width:auto;">
+          <button class="btn btn-primary" id="btnExportExcel">⬇ ดาวน์โหลดข้อมูล (.xlsx)</button>
+        </div>
         <div class="save-status" id="dashStatus"></div>
       </div>
     </div>
@@ -276,6 +280,13 @@
       <div class="chart-wrap"><h3>สัดส่วนผลตรวจรวม (P / F / N-A)</h3><canvas id="chartDist" height="220"></canvas></div>
     </div>
     <div class="chart-wrap"><h3>แนวโน้มอัตราผ่านเกณฑ์รายวัน (%)</h3><canvas id="chartTrend" height="90"></canvas></div>
+
+    <div class="panel">
+      <h2>รายงานแยกตามห้อง (Room Breakdown)</h2>
+      <div class="settings-note">สรุปตามช่วงเวลาที่เลือกด้านบน โดยไม่ขึ้นกับตัวกรอง "ห้อง" — แสดงทุกห้องเปรียบเทียบกัน</div>
+      <div class="chart-wrap"><h3>อัตราผ่านเกณฑ์ (%) แยกตามห้อง</h3><canvas id="chartRoomPassRate" height="200"></canvas></div>
+      <div id="roomBreakdownWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
 
     <div class="panel">
       <h2>รายการปัญหาในช่วงเวลาที่เลือก (Issue Log)</h2>
@@ -775,6 +786,7 @@ document.getElementById('rangeEnd').addEventListener('change', computeAndRender)
 document.getElementById('roomFilter').addEventListener('change', computeAndRender);
 document.getElementById('btnRefresh').addEventListener('click', refreshDashboard);
 document.getElementById('btnExport').addEventListener('click', exportWordReport);
+document.getElementById('btnExportExcel').addEventListener('click', exportExcelReport);
 
 function getRangeBounds(){
   const preset = document.getElementById('rangePreset').value;
@@ -832,6 +844,35 @@ function filteredEntries(){
                     .sort((a,b)=> a.date.localeCompare(b.date));
 }
 
+function dateRangeEntries(){
+  const {start, end} = getRangeBounds();
+  return allEntries.filter(e => e.date >= start && e.date <= end)
+                    .sort((a,b)=> a.date.localeCompare(b.date));
+}
+
+function computeRoomBreakdown(entries){
+  const byRoom = {};
+  entries.forEach(e => {
+    const room = e.room || '(ไม่ระบุห้อง)';
+    if(!byRoom[room]) byRoom[room] = {room, count:0, p:0, f:0, na:0, catFail:{}};
+    const r = byRoom[room];
+    r.count++;
+    ALL_ITEMS.forEach(it => {
+      const v = e.items ? e.items[it.id] : null;
+      if(v==='P') r.p++;
+      else if(v==='F'){ r.f++; r.catFail[it.catId] = (r.catFail[it.catId]||0)+1; }
+      else if(v==='NA') r.na++;
+    });
+  });
+  return Object.values(byRoom).map(r => {
+    const answered = r.p+r.f+r.na;
+    const passRate = answered ? Math.round((r.p/answered)*1000)/10 : 0;
+    const topCatEntry = Object.entries(r.catFail).sort((a,b)=>b[1]-a[1])[0];
+    const topCatName = (topCatEntry && topCatEntry[1]>0) ? CATEGORIES.find(c=>c.id===topCatEntry[0]).name : '–';
+    return {...r, passRate, topCatName};
+  }).sort((a,b)=> a.room.localeCompare(b.room, 'th'));
+}
+
 function computeAndRender(){
   const entries = filteredEntries();
   const {presetLabel:label} = getRangeBounds();
@@ -861,7 +902,40 @@ function computeAndRender(){
 
   renderCharts(catFail, {p:totalP,f:totalF,na:totalNA}, dailyStats);
   renderIssueTable(entries);
-  window.__dashState = {entries, label, catFail, totals:{p:totalP,f:totalF,na:totalNA}, passRate, topCatName};
+
+  const roomBreakdown = computeRoomBreakdown(dateRangeEntries());
+  renderRoomBreakdown(roomBreakdown);
+
+  window.__dashState = {entries, label, catFail, totals:{p:totalP,f:totalF,na:totalNA}, passRate, topCatName, roomBreakdown};
+}
+
+function renderRoomBreakdown(roomBreakdown){
+  const gridColor = '#e7f1fb';
+  const tickColor = '#4c6c88';
+  const ctx = document.getElementById('chartRoomPassRate');
+  if(charts.roomPassRate) charts.roomPassRate.destroy();
+  charts.roomPassRate = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: roomBreakdown.map(r=>'ห้อง '+r.room),
+      datasets:[{label:'อัตราผ่านเกณฑ์ %', data: roomBreakdown.map(r=>r.passRate), backgroundColor:'#2f8fe0', borderRadius:4}]
+    },
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:tickColor, font:{size:10}}, grid:{color:gridColor}},
+      y:{ticks:{color:tickColor}, grid:{color:gridColor}, min:0, max:100}
+    }}
+  });
+
+  const wrap = document.getElementById('roomBreakdownWrap');
+  if(!roomBreakdown.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีข้อมูล</div>'; return; }
+  wrap.innerHTML = `<table class="data-table"><thead><tr>
+    <th>ห้อง</th><th>จำนวน Checklist</th><th>Pass</th><th>Fail</th><th>N/A</th>
+    <th>อัตราผ่านเกณฑ์ (%)</th><th>หมวดที่พบ Fail บ่อยสุด</th>
+    </tr></thead><tbody>${roomBreakdown.map(r=>`<tr>
+      <td>${r.room}</td><td>${r.count}</td><td>${r.p}</td>
+      <td class="${r.f>0?'tag-fail':''}">${r.f}</td><td>${r.na}</td>
+      <td>${r.passRate}%</td><td>${r.topCatName}</td>
+    </tr>`).join('')}</tbody></table>`;
 }
 
 function renderCharts(catFail, totals, dailyStats){
@@ -929,8 +1003,14 @@ function exportWordReport(){
   const chartImgs = {
     cat: charts.cat ? charts.cat.toBase64Image() : '',
     dist: charts.dist ? charts.dist.toBase64Image() : '',
-    trend: charts.trend ? charts.trend.toBase64Image() : ''
+    trend: charts.trend ? charts.trend.toBase64Image() : '',
+    room: charts.roomPassRate ? charts.roomPassRate.toBase64Image() : ''
   };
+
+  const roomRows = (st.roomBreakdown||[]).map(r => `<tr>
+    <td>${r.room}</td><td style="text-align:center;">${r.count}</td><td style="text-align:center;">${r.p}</td>
+    <td style="text-align:center;">${r.f}</td><td style="text-align:center;">${r.na}</td>
+    <td style="text-align:center;">${r.passRate}%</td><td>${r.topCatName}</td></tr>`).join('');
 
   const issueRowsHtml = [];
   st.entries.forEach(e => (e.issues||[]).forEach(iss => {
@@ -968,13 +1048,20 @@ function exportWordReport(){
     ${chartImgs.dist ? `<p><b>สัดส่วนผลตรวจรวม</b></p><img src="${chartImgs.dist}" style="width:400px;"/>` : ''}
     ${chartImgs.trend ? `<p><b>แนวโน้มอัตราผ่านเกณฑ์รายวัน</b></p><img src="${chartImgs.trend}" style="width:600px;"/>` : ''}
 
-    <h3>4. บันทึกปัญหาที่พบและการแก้ไข</h3>
+    <h3>4. รายงานแยกตามห้อง (Room Breakdown)</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr style="background:#eee;"><th>ห้อง</th><th>จำนวน Checklist</th><th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์ (%)</th><th>หมวดที่พบ Fail บ่อยสุด</th></tr>
+      ${roomRows || '<tr><td colspan="7" style="text-align:center;">ไม่มีข้อมูล</td></tr>'}
+    </table>
+    ${chartImgs.room ? `<p><b>อัตราผ่านเกณฑ์ (%) แยกตามห้อง</b></p><img src="${chartImgs.room}" style="width:520px;"/>` : ''}
+
+    <h3>5. บันทึกปัญหาที่พบและการแก้ไข</h3>
     ${issueRowsHtml.length ? `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
       <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th></tr>
       ${issueRowsHtml.join('')}
     </table>` : '<p>ไม่มีรายการปัญหาที่บันทึกในช่วงเวลานี้</p>'}
 
-    <h3 style="margin-top:30px;">5. การรับรองรายงาน</h3>
+    <h3 style="margin-top:30px;">6. การรับรองรายงาน</h3>
     <table style="width:100%;margin-top:20px;">
       <tr>
         <td style="width:50%;">ผู้จัดทำรายงาน: ....................................................<br><br>วันที่: ......./......./.......</td>
@@ -993,6 +1080,72 @@ function exportWordReport(){
   a.href = url; a.download = fname;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/* ---------------- Excel (.xlsx) export ---------------- */
+function exportExcelReport(){
+  const st = window.__dashState;
+  if(!st || !st.entries.length){ alert('ไม่มีข้อมูลในช่วงเวลาที่เลือก'); return; }
+  if(typeof XLSX === 'undefined'){ alert('ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
+
+  /* Sheet 1: หน้าลงข้อมูล (data-entry style) — one row per checklist, incl. RT / Chief RT names */
+  const dataHeader = [
+    'วันที่', 'ห้อง', 'ผู้ตรวจเช็กประจำวัน (RT)', 'วันที่ลงนาม', 'ผู้ตรวจสอบ (Chief RT)',
+    ...ALL_ITEMS.map(it => it.id),
+    'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%)', 'จำนวนปัญหาที่บันทึก'
+  ];
+  const dataRows = st.entries.map(e => {
+    let p=0, f=0, na=0;
+    const itemVals = ALL_ITEMS.map(it => {
+      const v = e.items ? (e.items[it.id] || '') : '';
+      if(v==='P') p++; else if(v==='F') f++; else if(v==='NA') na++;
+      return v;
+    });
+    const answered = p+f+na;
+    const rate = answered ? Math.round((p/answered)*1000)/10 : '';
+    return [
+      e.date, e.room || '', e.techName || '', e.techDate || '', e.chiefName || '',
+      ...itemVals, p, f, na, rate, (e.issues||[]).length
+    ];
+  });
+  const wsData = XLSX.utils.aoa_to_sheet([dataHeader, ...dataRows]);
+  wsData['!cols'] = [
+    {wch:11},{wch:8},{wch:22},{wch:12},{wch:22},
+    ...ALL_ITEMS.map(()=>({wch:6})),
+    {wch:7},{wch:7},{wch:7},{wch:10},{wch:10}
+  ];
+  wsData['!freeze'] = {xSplit:5, ySplit:1};
+
+  /* Sheet 2: คำอธิบายรายการตรวจสอบ (legend for the item-id columns above) */
+  const legendHeader = ['รหัสรายการ', 'หมวดหมู่', 'รายละเอียดรายการตรวจสอบ'];
+  const legendRows = ALL_ITEMS.map(it => [it.id, it.catName, it.label]);
+  const wsLegend = XLSX.utils.aoa_to_sheet([legendHeader, ...legendRows]);
+  wsLegend['!cols'] = [{wch:10},{wch:26},{wch:60}];
+
+  /* Sheet 3: สรุปแยกตามห้อง */
+  const roomHeader = ['ห้อง', 'จำนวน Checklist', 'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%)', 'หมวดที่พบ Fail บ่อยสุด'];
+  const roomRows = (st.roomBreakdown||[]).map(r => [r.room, r.count, r.p, r.f, r.na, r.passRate, r.topCatName]);
+  const wsRoom = XLSX.utils.aoa_to_sheet([roomHeader, ...roomRows]);
+  wsRoom['!cols'] = [{wch:10},{wch:16},{wch:8},{wch:8},{wch:8},{wch:16},{wch:30}];
+
+  /* Sheet 4: บันทึกปัญหาที่พบและการแก้ไข (Issue log) */
+  const issueHeader = ['วันที่', 'ห้อง', 'รายการ', 'รายละเอียดปัญหา', 'การแก้ไข/แจ้งซ่อม', 'ผู้บันทึก'];
+  const issueRows = [];
+  st.entries.forEach(e => (e.issues||[]).forEach(iss => {
+    if(!iss.detail && !iss.item) return;
+    issueRows.push([e.date, e.room || '', iss.item || '', iss.detail || '', iss.action || '', iss.recorder || '']);
+  }));
+  const wsIssue = XLSX.utils.aoa_to_sheet([issueHeader, ...issueRows]);
+  wsIssue['!cols'] = [{wch:11},{wch:8},{wch:9},{wch:36},{wch:36},{wch:18}];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsData, 'ข้อมูลตรวจเช็ก');
+  XLSX.utils.book_append_sheet(wb, wsRoom, 'สรุปแยกห้อง');
+  XLSX.utils.book_append_sheet(wb, wsIssue, 'บันทึกปัญหา');
+  XLSX.utils.book_append_sheet(wb, wsLegend, 'คำอธิบายรายการ');
+
+  const fname = `IR_Checklist_Data_${st.label.replace(/\s+/g,'_')}.xlsx`;
+  XLSX.writeFile(wb, fname);
 }
 
 /* ---------------- Init ---------------- */
