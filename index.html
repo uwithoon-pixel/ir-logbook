@@ -137,7 +137,7 @@
   .st-exact{background:var(--green-dim);color:#1f7a4b;}
   .st-other{background:var(--blue-dim);color:var(--blue-deep);}
   .st-missed{background:var(--red-dim);color:var(--red);}
-  .st-off{background:#eef2f6;color:var(--text-2);}
+  .st-off,.st-covered{background:#eef2f6;color:var(--text-2);}
   .st-pending,.st-future{background:var(--amber-dim);color:var(--amber);}
 
   .empty-msg{color:var(--text-2);font-size:12.5px;padding:18px;text-align:center;}
@@ -230,8 +230,12 @@
           <label>ผู้ตรวจสอบ (Chief RT)</label>
           <select id="inChiefName"><option value="">-- เลือก --</option></select>
         </div>
+        <div class="field">
+          <label>มาแทน (กรณีแอดไซเปลี่ยน / ขาด / ลา)</label>
+          <select id="inSubFor"><option value="">-- ไม่ได้มาแทนใคร --</option></select>
+        </div>
       </div>
-      <div class="settings-note">เพิ่ม/ลบรายชื่อได้ที่แท็บ "04 · ตั้งค่า"</div>
+      <div class="settings-note">เพิ่ม/ลบรายชื่อได้ที่แท็บ "04 · ตั้งค่า" · ถ้าเลือก "มาแทน" ระบบจะไม่นับ % การตรวจเช็กของคนที่ถูกแทนในวันนั้น (ห้องนั้น)</div>
     </div>
 
     <div class="row" style="justify-content:flex-end;">
@@ -536,6 +540,8 @@ let currentEntry = null;
 let allEntries = [];
 let allAssignments = [];
 let assignTableMissing = false;
+let substColumnOk = true;
+let lastSaveWarn = '';
 let charts = {};
 let techNames = [];
 let chiefNames = [];
@@ -595,7 +601,7 @@ const KV = {
 
 function blankEntry(date, room){
   const items = {}; ALL_ITEMS.forEach(i => items[i.id] = null);
-  return {date, room, items, issues: [], techName:'', techDate:todayStr(), chiefName:''};
+  return {date, room, items, issues: [], techName:'', techDate:todayStr(), chiefName:'', substituteFor:''};
 }
 
 /* ดึงข้อมูลทั้งหมดแบบแบ่งหน้า (Supabase จำกัด 1,000 แถวต่อครั้ง) */
@@ -617,6 +623,7 @@ function rowToEntry(row){
   return {
     date: row.date, room: row.room || '', items: row.items || {}, issues: row.issues || [],
     techName: row.tech_name || '', techDate: row.tech_date || todayStr(), chiefName: row.chief_name || '',
+    substituteFor: row.substitute_for || '',
     month: row.month, savedAt: row.saved_at
   };
 }
@@ -624,6 +631,7 @@ function entryToRow(entry){
   return {
     date: entry.date, room: entry.room || '', items: entry.items || {}, issues: entry.issues || [],
     tech_name: entry.techName || '', tech_date: entry.techDate || null, chief_name: entry.chiefName || '',
+    substitute_for: entry.substituteFor || '',
     month: entry.month || entry.date.slice(0,7), saved_at: new Date().toISOString()
   };
 }
@@ -632,7 +640,14 @@ function entryToRow(entry){
 async function dbSaveEntry(entry){
   if(DB.mode === 'supabase'){
     const row = entryToRow(entry);
-    const {error} = await DB.client.from('checklist_entries').upsert(row, {onConflict:'date,room'});
+    if(!substColumnOk) delete row.substitute_for;
+    let {error} = await DB.client.from('checklist_entries').upsert(row, {onConflict:'date,room'});
+    if(error && /substitute_for/.test(error.message || '')){
+      /* ฐานข้อมูลยังไม่มีคอลัมน์ substitute_for — บันทึกส่วนที่เหลือก่อน แล้วเตือนผู้ใช้ */
+      substColumnOk = false; delete row.substitute_for;
+      ({error} = await DB.client.from('checklist_entries').upsert(row, {onConflict:'date,room'}));
+      if(!error) lastSaveWarn = 'บันทึกแล้ว แต่ช่อง "มาแทน" ยังไม่ถูกเก็บ — ต้องรัน SQL เพิ่มคอลัมน์ substitute_for ใน Supabase';
+    }
     if(error){ console.error(error); return false; }
     return true;
   }
@@ -860,6 +875,11 @@ function populateDropdownsFromSettings(){
   roomSel.innerHTML = '<option value="">-- เลือกห้อง --</option>' + rooms.map(r=>`<option value="${esc(r)}">ห้อง ${esc(r)}</option>`).join('');
   setSelectValue(roomSel, curRoom);
 
+  const subSel = document.getElementById('inSubFor');
+  const curSub = subSel.value;
+  subSel.innerHTML = '<option value="">-- ไม่ได้มาแทนใคร --</option>' + roster.map(r=>`<option value="${esc(r.name)}">${esc(r.name)} (${esc(r.code)})</option>`).join('');
+  setSelectValue(subSel, curSub);
+
   populateRoomFilter();
   populateScheduleSelects();
 }
@@ -985,6 +1005,7 @@ document.getElementById('btnNewEntry').addEventListener('click', () => {
   document.getElementById('inTechDate').value = currentEntry.techDate;
   document.getElementById('inTechName').value = '';
   document.getElementById('inChiefName').value = '';
+  document.getElementById('inSubFor').value = '';
   renderChecklistForm(); renderIssueRows(); renderLedStrip();
   setLoadStatus('เริ่มบันทึกใหม่แล้ว', false);
 });
@@ -1001,11 +1022,13 @@ document.getElementById('btnLoadEntry').addEventListener('click', async () => {
     setSelectValue(document.getElementById('inTechName'), currentEntry.techName||'');
     document.getElementById('inTechDate').value = currentEntry.techDate||todayStr();
     setSelectValue(document.getElementById('inChiefName'), currentEntry.chiefName||'');
+    setSelectValue(document.getElementById('inSubFor'), currentEntry.substituteFor||'');
     setLoadStatus('พบข้อมูล — โหลดสำเร็จ', true);
   } else {
     currentEntry = blankEntry(date, room);
     document.getElementById('inTechName').value='';
     document.getElementById('inChiefName').value='';
+    document.getElementById('inSubFor').value='';
     document.getElementById('inTechDate').value = todayStr();
     setLoadStatus('ยังไม่มีข้อมูลของวัน/ห้องนี้ — เริ่มบันทึกใหม่', false);
   }
@@ -1028,11 +1051,13 @@ document.getElementById('btnSave').addEventListener('click', async () => {
   currentEntry.techName = document.getElementById('inTechName').value;
   currentEntry.techDate = document.getElementById('inTechDate').value || todayStr();
   currentEntry.chiefName = document.getElementById('inChiefName').value;
+  currentEntry.substituteFor = document.getElementById('inSubFor').value;
   currentEntry.month = currentEntry.date.slice(0,7);
   currentEntry.savedAt = new Date().toISOString();
   setSaveStatus('กำลังบันทึก...', false);
+  lastSaveWarn = '';
   const ok = await dbSaveEntry(currentEntry);
-  setSaveStatus(ok ? '✓ บันทึกสำเร็จ' : '✗ บันทึกไม่สำเร็จ ลองอีกครั้ง', ok);
+  setSaveStatus(ok ? (lastSaveWarn ? '⚠ ' + lastSaveWarn : '✓ บันทึกสำเร็จ') : '✗ บันทึกไม่สำเร็จ ลองอีกครั้ง', ok && !lastSaveWarn);
 });
 
 /* ---------------- Tabs ---------------- */
@@ -1091,27 +1116,38 @@ function getSchBounds(){
 /* ---------------- Assignment evaluation & RT statistics ---------------- */
 const STATUS_TH = {
   exact:'ตรวจแล้ว', other:'ตรวจห้องอื่น', missed:'ไม่ได้ตรวจ',
-  off:'ไม่ได้ปฏิบัติงาน', pending:'รอตรวจ (วันนี้)', future:'ยังไม่ถึงวัน'
+  off:'ไม่ได้ปฏิบัติงาน', covered:'มีผู้มาแทน (ไม่นับ)', pending:'รอตรวจ (วันนี้)', future:'ยังไม่ถึงวัน'
 };
 /* สถานะของแต่ละรายการมอบหมาย เทียบกับ Checklist ที่ลงชื่อ RT คนนั้นในวันเดียวกัน */
 function evaluateAssignments(){
   const today = todayStr();
   const entryRooms = {};
+  const subs = [];
   allEntries.forEach(e => {
     const r = rtByName(e.techName);
-    if(!r) return;
+    const x = e.substituteFor ? rtByName(e.substituteFor) : null;
+    const isSub = x && (!r || x.code !== r.code);
+    if(isSub) subs.push({date:e.date, code:x.code, room:e.room || ''});
+    if(!r || isSub) return;   /* Checklist ที่ลงในฐานะ "มาแทน" ไม่ถูกนับเป็นการตรวจของงานตัวเอง */
     const k = e.date + '|' + r.code;
     (entryRooms[k] = entryRooms[k] || []).push(e.room || '');
   });
   const groups = {};
   allAssignments.forEach(a => { const k = a.date+'|'+a.rt; (groups[k] = groups[k] || []).push(a); });
+  /* คนที่ถูกแทน: รายการมอบหมายของเขาในวันนั้น (ห้องเดียวกับที่คนมาแทนตรวจ) ไม่นำมาคิด */
+  const covered = new Set();
+  subs.forEach(s => {
+    const rows = (groups[s.date+'|'+s.code] || []).filter(a => a.working && !covered.has(a.id));
+    const pick = rows.find(a => a.room === s.room) || rows[0];
+    if(pick) covered.add(pick.id);
+  });
   const status = {};
   Object.keys(groups).forEach(k => {
     const rows = groups[k];
     const avail = (entryRooms[k] || []).slice();
-    rows.forEach(a => { if(!a.working) status[a.id] = 'off'; });
+    rows.forEach(a => { if(!a.working) status[a.id] = 'off'; else if(covered.has(a.id)) status[a.id] = 'covered'; });
     const left = [];
-    rows.filter(a => a.working).forEach(a => {
+    rows.filter(a => a.working && !covered.has(a.id)).forEach(a => {
       const i = avail.indexOf(a.room);
       if(i >= 0){ avail.splice(i,1); status[a.id] = 'exact'; } else left.push(a);
     });
@@ -1134,7 +1170,7 @@ function computeRtStats(start, end){
     const o = byRt[a.rt];
     if(!o) return;
     const s = st[a.id];
-    if(s === 'off'){ o.off++; return; }
+    if(s === 'off' || s === 'covered'){ o.off++; return; }
     if(a.date > today || (a.date === today && !incl)) return;
     o.expected++;
     if(s === 'exact') o.exact++;
@@ -1355,14 +1391,14 @@ function renderDailyLog(entries){
   const wrap = document.getElementById('dailyLogWrap');
   if(!entries.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีข้อมูลในช่วงเวลานี้</div>'; return; }
   wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
-    <th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th>
+    <th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th><th>มาแทน</th>
     <th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์</th><th>ปัญหาที่บันทึก</th>
     </tr></thead><tbody>${entries.map(e => {
       const c = countEntry(e);
       return `<tr>
       <td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td>
       <td>${e.techName ? esc(e.techName) : '<span class="tag-fail">ไม่ได้ระบุ</span>'}</td>
-      <td>${esc(e.chiefName||'-')}</td>
+      <td>${esc(e.chiefName||'-')}</td><td>${esc(e.substituteFor||'-')}</td>
       <td>${c.p}</td><td class="${c.f>0?'tag-fail':''}">${c.f}</td><td>${c.na}</td>
       <td>${fmtRate(calcRate(c.p,c.f))}</td><td>${(e.issues||[]).filter(i=>i.detail||i.item).length}</td>
     </tr>`;}).join('')}</tbody></table></div>`;
@@ -1403,7 +1439,7 @@ function exportWordReport(){
 
   const dailyRows = st.entries.map(e => {
     const c = countEntry(e);
-    return `<tr><td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td><td>${esc(e.techName||'(ไม่ได้ระบุ)')}</td><td>${esc(e.chiefName||'-')}</td>
+    return `<tr><td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td><td>${esc(e.techName||'(ไม่ได้ระบุ)')}</td><td>${esc(e.chiefName||'-')}</td><td>${esc(e.substituteFor||'-')}</td>
       <td style="text-align:center;">${c.p}</td><td style="text-align:center;">${c.f}</td><td style="text-align:center;">${c.na}</td>
       <td style="text-align:center;">${fmtRate(calcRate(c.p,c.f))}</td></tr>`;
   }).join('');
@@ -1466,7 +1502,7 @@ function exportWordReport(){
 
     <h3>5. บันทึกการตรวจเช็กรายวัน และผู้ตรวจเช็ก</h3>
     <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
-      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th><th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์</th></tr>
+      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th><th>มาแทน</th><th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์</th></tr>
       ${dailyRows}
     </table>
 
@@ -1507,7 +1543,7 @@ function exportExcelReport(){
 
   /* Sheet 1: ข้อมูลตรวจเช็ก — one row per checklist, incl. RT / Chief RT names */
   const dataHeader = [
-    'วันที่', 'ห้อง', 'ผู้ตรวจเช็กประจำวัน (RT)', 'วันที่ลงนาม', 'ผู้ตรวจสอบ (Chief RT)',
+    'วันที่', 'ห้อง', 'ผู้ตรวจเช็กประจำวัน (RT)', 'วันที่ลงนาม', 'ผู้ตรวจสอบ (Chief RT)', 'มาแทน',
     ...ALL_ITEMS.map(it => it.id),
     'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%) ไม่รวม N/A', 'จำนวนปัญหาที่บันทึก'
   ];
@@ -1516,17 +1552,17 @@ function exportExcelReport(){
     const c = countEntry(e);
     const rate = calcRate(c.p, c.f);
     return [
-      e.date, e.room || '', e.techName || '', e.techDate || '', e.chiefName || '',
+      e.date, e.room || '', e.techName || '', e.techDate || '', e.chiefName || '', e.substituteFor || '',
       ...itemVals, c.p, c.f, c.na, rate == null ? '' : rate, (e.issues||[]).length
     ];
   });
   const wsData = XLSX.utils.aoa_to_sheet([dataHeader, ...dataRows]);
   wsData['!cols'] = [
-    {wch:11},{wch:8},{wch:22},{wch:12},{wch:22},
+    {wch:11},{wch:8},{wch:22},{wch:12},{wch:22},{wch:20},
     ...ALL_ITEMS.map(()=>({wch:6})),
     {wch:7},{wch:7},{wch:7},{wch:14},{wch:10}
   ];
-  wsData['!freeze'] = {xSplit:5, ySplit:1};
+  wsData['!freeze'] = {xSplit:6, ySplit:1};
 
   /* Sheet: คำอธิบายรายการตรวจสอบ */
   const legendHeader = ['รหัสรายการ', 'หมวดหมู่', 'รายละเอียดรายการตรวจสอบ'];
@@ -1878,6 +1914,7 @@ document.getElementById('btnImportSchedule').addEventListener('click', async () 
     setSelectValue(document.getElementById('inTechName'), currentEntry.techName||'');
     document.getElementById('inTechDate').value = currentEntry.techDate||todayStr();
     setSelectValue(document.getElementById('inChiefName'), currentEntry.chiefName||'');
+    setSelectValue(document.getElementById('inSubFor'), currentEntry.substituteFor||'');
     renderChecklistForm(); renderIssueRows(); renderLedStrip();
   }
 })();
