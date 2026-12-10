@@ -54,8 +54,8 @@
 
   .tabs{display:flex;gap:6px;margin-bottom:16px;}
   .tab-btn{
-    flex:1;padding:10px 14px;background:var(--bg-panel);border:1px solid var(--line);
-    color:var(--text-1);font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+    flex:1;padding:10px 10px;background:var(--bg-panel);border:1px solid var(--line);
+    color:var(--text-1);font-family:var(--mono);font-size:12px;letter-spacing:.02em;
     border-radius:9px;cursor:pointer;text-transform:uppercase;transition:all .15s;
   }
   .tab-btn.active{background:var(--blue-dim-strong);border-color:var(--blue);color:var(--blue-deep);font-weight:600;}
@@ -74,6 +74,7 @@
     background:var(--bg-panel-alt);border:1px solid var(--line);color:var(--text-0);
     padding:8px 10px;border-radius:7px;font-size:13.5px;font-family:var(--sans);
   }
+  input[type=file]{font-size:12.5px;font-family:var(--sans);color:var(--text-1);}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;}
   textarea{resize:vertical;min-height:36px;}
 
@@ -81,7 +82,7 @@
   .btn{background:var(--bg-panel-alt);border:1px solid var(--line);color:var(--text-0);padding:9px 16px;border-radius:8px;font-size:13px;}
   .btn:hover{border-color:var(--blue);color:var(--blue-deep);}
   .btn-primary{background:var(--blue);border-color:var(--blue-deep);color:#fff;font-weight:600;}
-  .btn-primary:hover{background:var(--blue-deep);}
+  .btn-primary:hover{background:var(--blue-deep);color:#fff;}
   .btn-ghost{background:transparent;border-color:var(--line);color:var(--text-1);}
   .btn-danger{background:var(--red-dim);border-color:var(--red);color:var(--red);}
 
@@ -120,11 +121,24 @@
   .chart-wrap h3{margin:0 0 10px;font-size:12.5px;font-family:var(--mono);color:var(--text-1);text-transform:uppercase;}
   .charts-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;}
 
+  .tbl-scroll{overflow-x:auto;}
   table.data-table{width:100%;border-collapse:collapse;font-size:12.5px;}
-  table.data-table th{text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--text-2);text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line);}
+  table.data-table th{text-align:left;font-family:var(--mono);font-size:10.5px;color:var(--text-2);text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
   table.data-table td{padding:7px 8px;border-bottom:1px solid var(--line-soft);color:var(--text-1);vertical-align:top;}
   table.data-table tr:hover td{background:var(--bg-panel-alt);}
+  table.data-table tr.total-row td{font-weight:600;color:var(--text-0);background:var(--bg-panel-alt);}
+  table.data-table input[type=text], table.data-table select{padding:5px 7px;font-size:12.5px;width:100%;min-width:70px;}
+  table.data-table tr.row-off td:not(.keep){opacity:.5;}
   .tag-fail{color:var(--red);font-family:var(--mono);font-size:11px;}
+  .pct{font-family:var(--mono);font-weight:600;color:var(--blue-deep);}
+  .muted{color:var(--text-2);font-size:11.5px;}
+  .chk{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;cursor:pointer;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-family:var(--mono);white-space:nowrap;}
+  .st-exact{background:var(--green-dim);color:#1f7a4b;}
+  .st-other{background:var(--blue-dim);color:var(--blue-deep);}
+  .st-missed{background:var(--red-dim);color:var(--red);}
+  .st-off{background:#eef2f6;color:var(--text-2);}
+  .st-pending,.st-future{background:var(--amber-dim);color:var(--amber);}
 
   .empty-msg{color:var(--text-2);font-size:12.5px;padding:18px;text-align:center;}
   .save-status{font-size:12px;color:var(--text-2);font-family:var(--mono);margin-left:auto;}
@@ -135,8 +149,8 @@
   .chip{display:flex;align-items:center;gap:6px;background:var(--blue-dim);border:1px solid var(--line);color:var(--text-0);padding:6px 6px 6px 12px;border-radius:20px;font-size:13px;}
   .chip button{background:transparent;border:none;color:var(--text-2);font-size:13px;cursor:pointer;border-radius:50%;width:20px;height:20px;line-height:1;}
   .chip button:hover{color:var(--red);}
-  .settings-note{font-size:12px;color:var(--text-2);margin-top:-4px;margin-bottom:12px;}
-  .banner{border-radius:9px;padding:10px 14px;font-size:12.5px;margin-bottom:14px;border:1px solid;}
+  .settings-note{font-size:12px;color:var(--text-2);margin-top:-4px;margin-bottom:12px;line-height:1.6;}
+  .banner{border-radius:9px;padding:10px 14px;font-size:12.5px;margin-bottom:14px;border:1px solid;line-height:1.6;}
   .banner.info{background:var(--blue-dim);border-color:var(--blue);color:var(--blue-deep);}
   .banner.warn{background:var(--amber-dim);border-color:var(--amber);color:#8a5c10;}
   .banner.ok{background:var(--green-dim);border-color:var(--green);color:#1f7a4b;}
@@ -147,6 +161,7 @@
     .charts-grid{grid-template-columns:1fr;}
     #issueRows .issue-row{grid-template-columns:1fr;}
     .led-strip{display:none;}
+    .tab-btn{font-size:10.5px;padding:9px 4px;}
   }
 </style>
 </head>
@@ -164,7 +179,8 @@
   <div class="tabs">
     <button class="tab-btn active" data-tab="checklist">01 · บันทึกประจำวัน</button>
     <button class="tab-btn" data-tab="dashboard">02 · แดชบอร์ด &amp; รายงาน</button>
-    <button class="tab-btn" data-tab="settings">03 · ตั้งค่า</button>
+    <button class="tab-btn" data-tab="schedule">03 · ตารางงาน &amp; สถิติ RT</button>
+    <button class="tab-btn" data-tab="settings">04 · ตั้งค่า</button>
   </div>
 
   <!-- ============ CHECKLIST TAB ============ -->
@@ -215,7 +231,7 @@
           <select id="inChiefName"><option value="">-- เลือก --</option></select>
         </div>
       </div>
-      <div class="settings-note">เพิ่ม/ลบรายชื่อได้ที่แท็บ "03 · ตั้งค่า"</div>
+      <div class="settings-note">เพิ่ม/ลบรายชื่อได้ที่แท็บ "04 · ตั้งค่า"</div>
     </div>
 
     <div class="row" style="justify-content:flex-end;">
@@ -269,7 +285,7 @@
       <h2>ภาพรวม</h2>
       <div class="kpi-grid">
         <div class="kpi"><div class="val" id="kpiTotal">–</div><div class="lbl">จำนวน Checklist ที่บันทึก</div></div>
-        <div class="kpi"><div class="val" id="kpiPassRate">–</div><div class="lbl">อัตราผ่านเกณฑ์เฉลี่ย (%)</div></div>
+        <div class="kpi"><div class="val" id="kpiPassRate">–</div><div class="lbl">อัตราผ่านเกณฑ์เฉลี่ย (%) — คิดจาก P÷(P+F) ไม่รวม N/A</div></div>
         <div class="kpi"><div class="val red" id="kpiFails">–</div><div class="lbl">รายการ Fail สะสม</div></div>
         <div class="kpi"><div class="val amber" id="kpiTopCat">–</div><div class="lbl">หมวดที่พบปัญหาบ่อยสุด</div></div>
       </div>
@@ -279,18 +295,105 @@
       <div class="chart-wrap"><h3>จำนวน Fail แยกตามหมวดหมู่</h3><canvas id="chartFailCat" height="220"></canvas></div>
       <div class="chart-wrap"><h3>สัดส่วนผลตรวจรวม (P / F / N-A)</h3><canvas id="chartDist" height="220"></canvas></div>
     </div>
-    <div class="chart-wrap"><h3>แนวโน้มอัตราผ่านเกณฑ์รายวัน (%)</h3><canvas id="chartTrend" height="90"></canvas></div>
+    <div class="chart-wrap"><h3>แนวโน้มอัตราผ่านเกณฑ์รายวัน (%) — ไม่รวม N/A</h3><canvas id="chartTrend" height="90"></canvas></div>
 
     <div class="panel">
       <h2>รายงานแยกตามห้อง (Room Breakdown)</h2>
-      <div class="settings-note">สรุปตามช่วงเวลาที่เลือกด้านบน โดยไม่ขึ้นกับตัวกรอง "ห้อง" — แสดงทุกห้องเปรียบเทียบกัน</div>
+      <div class="settings-note">สรุปตามช่วงเวลาที่เลือกด้านบน โดยไม่ขึ้นกับตัวกรอง "ห้อง" — แสดงทุกห้องเปรียบเทียบกัน · อัตราผ่านเกณฑ์ = Pass ÷ (Pass + Fail) ไม่นับ N/A</div>
       <div class="chart-wrap"><h3>อัตราผ่านเกณฑ์ (%) แยกตามห้อง</h3><canvas id="chartRoomPassRate" height="200"></canvas></div>
       <div id="roomBreakdownWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
     </div>
 
     <div class="panel">
+      <h2>บันทึกการตรวจเช็กรายวัน พร้อมชื่อผู้ตรวจเช็ก (Daily Log)</h2>
+      <div id="dailyLogWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>สถิติการตรวจเช็กรายบุคคล (RT) เทียบกับตารางมอบหมายงาน</h2>
+      <div class="settings-note">คิดตามช่วงเวลาที่เลือกด้านบน (ไม่ขึ้นกับตัวกรอง "ห้อง") · อัปโหลดตารางและแก้ไขการมอบหมายได้ที่แท็บ "03"</div>
+      <div id="dashRtStatsWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
+
+    <div class="panel">
       <h2>รายการปัญหาในช่วงเวลาที่เลือก (Issue Log)</h2>
       <div id="issueTableWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
+
+  </section>
+
+  <!-- ============ SCHEDULE TAB ============ -->
+  <section data-view="schedule">
+
+    <div class="banner warn" id="schBanner" style="display:none;"></div>
+
+    <div class="panel">
+      <h2>อัปโหลดตารางมอบหมายงาน</h2>
+      <div class="settings-note">
+        ใช้ไฟล์ .xlsx รูปแบบเดียวกับตารางมอบหมายงานของหน่วย (1 ชีตต่อสัปดาห์) · ระบบอ่านเฉพาะแถวห้อง N2, V1, V2, R10, Emergency, OR, Observe (N1)
+        แล้วจับคู่ตัวย่อกับรายชื่อ RT ที่ตั้งไว้ในแท็บ "04 · ตั้งค่า" · แถว Vacation / Leave จะถูกตั้งเป็น "ไม่ได้ปฏิบัติงาน" อัตโนมัติ ·
+        อัปโหลดซ้ำได้ — รายการที่คุณแก้ไขเอง (เปลี่ยนห้อง / ไม่ได้ปฏิบัติงาน) จะไม่ถูกเขียนทับ
+      </div>
+      <div class="row">
+        <div class="field" style="min-width:260px;">
+          <label>ไฟล์ตารางมอบหมายงาน (.xlsx)</label>
+          <input type="file" id="schFile" accept=".xlsx,.xls">
+        </div>
+        <div class="field" style="min-width:auto;"><button class="btn btn-primary" id="btnImportSchedule">นำเข้าตาราง</button></div>
+        <div class="save-status" id="schImportStatus"></div>
+      </div>
+      <div id="schImportLog" class="settings-note" style="margin-top:10px;margin-bottom:0;"></div>
+    </div>
+
+    <div class="panel">
+      <h2>ช่วงเวลาและตัวกรอง</h2>
+      <div class="row">
+        <div class="field">
+          <label>ช่วงเวลา</label>
+          <select id="schPreset">
+            <option value="thisMonth">เดือนนี้</option>
+            <option value="lastMonth">เดือนที่แล้ว</option>
+            <option value="last3">3 เดือนล่าสุด</option>
+            <option value="ytd">ตั้งแต่ต้นปี</option>
+            <option value="custom">กำหนดเอง</option>
+          </select>
+        </div>
+        <div class="field" id="schStartWrap" style="display:none;"><label>จากวันที่</label><input type="date" id="schStart"></div>
+        <div class="field" id="schEndWrap" style="display:none;"><label>ถึงวันที่</label><input type="date" id="schEnd"></div>
+        <div class="field" style="min-width:auto;">
+          <label>&nbsp;</label>
+          <label class="chk" style="font-family:var(--sans);text-transform:none;font-size:12.5px;color:var(--text-1);"><input type="checkbox" id="schIncludeToday"> นับรวมวันนี้</label>
+        </div>
+        <div class="field" style="min-width:auto;"><button class="btn" id="btnSchRefresh">โหลด/รีเฟรชข้อมูล</button></div>
+        <div class="save-status" id="schStatus"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>สถิติการตรวจเช็กรายบุคคล (RT)</h2>
+      <div class="settings-note">
+        % การตรวจ = (จำนวนวันที่ตรวจแล้ว) ÷ (จำนวนวันที่ถูกมอบหมายให้ห้องที่ต้องตรวจเช็ก) · นับเฉพาะวันที่ผ่านมาแล้ว ·
+        รายการที่ติ๊ก "ไม่ได้ปฏิบัติงาน" ไม่นำมาคิด · "ตรวจห้องอื่น" = ลงชื่อตรวจในวันนั้นแต่คนละห้องกับที่มอบหมาย (นับเป็นตรวจแล้ว)
+      </div>
+      <div class="chart-wrap"><h3>% การตรวจเช็กของแต่ละคน</h3><canvas id="chartRtStats" height="120"></canvas></div>
+      <div id="schStatsWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>ตารางมอบหมาย — แก้ไขห้อง / ระบุไม่ได้ปฏิบัติงาน</h2>
+      <div class="settings-note">
+        เปลี่ยน "ห้องที่ตรวจเช็ก" เมื่อมีการโยกย้ายห้อง (ค่าตั้งต้นของ Emergency และ R10 คือห้อง V1 — เลือกเป็น N1 หรือห้องอื่นได้ต่อรายการ) ·
+        ติ๊ก "ไม่ได้ปฏิบัติงาน" เมื่อวันนั้นไม่ได้อยู่ห้องนี้จริง เพื่อไม่ให้นำไปคิด %
+      </div>
+      <div class="row" style="margin-bottom:12px;">
+        <div class="field"><label>แสดงเฉพาะ RT</label><select id="schRtFilter"><option value="">ทั้งหมด</option></select></div>
+        <div class="field"><label>เพิ่มรายการเอง — วันที่</label><input type="date" id="schAddDate"></div>
+        <div class="field"><label>RT</label><select id="schAddRt"></select></div>
+        <div class="field"><label>ห้องที่ตรวจเช็ก</label><select id="schAddRoom"></select></div>
+        <div class="field" style="min-width:auto;"><button class="btn" id="btnSchAdd">+ เพิ่ม</button></div>
+        <div class="save-status" id="schEditStatus"></div>
+      </div>
+      <div id="schAssignWrap"><div class="empty-msg">ไม่มีข้อมูล</div></div>
     </div>
 
   </section>
@@ -301,7 +404,18 @@
     <div class="banner" id="storageBanner"></div>
 
     <div class="panel">
-      <h2>รายชื่อผู้ตรวจเช็กประจำวัน (RT)</h2>
+      <h2>รายชื่อ RT และตัวย่อ (ใช้จับคู่กับตารางมอบหมายงาน)</h2>
+      <div class="chip-list" id="rosterChips"></div>
+      <div class="row">
+        <div class="field" style="min-width:90px;max-width:110px;"><label>ตัวย่อ</label><input type="text" id="newRtCode" placeholder="เช่น WU"></div>
+        <div class="field"><label>ชื่อ-นามสกุล</label><input type="text" id="newRtName" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="field" style="min-width:auto;"><button class="btn btn-primary" id="btnAddRt">+ เพิ่ม / แก้ไข</button></div>
+      </div>
+      <div class="settings-note" style="margin-top:10px;">ชื่อในรายการนี้จะแสดงในช่อง "ผู้ตรวจเช็กประจำวัน" ด้วย · การเพิ่มตัวย่อที่มีอยู่แล้วจะเป็นการแก้ชื่อ · ชื่อในช่อง Checklist ต้องตรงกับชื่อในรายการนี้ จึงจะถูกนับในสถิติ</div>
+    </div>
+
+    <div class="panel">
+      <h2>รายชื่อผู้ตรวจเช็กประจำวัน (RT) — รายชื่ออื่นเพิ่มเติม</h2>
       <div class="chip-list" id="techNameChips"></div>
       <div class="row">
         <div class="field"><label>เพิ่มชื่อใหม่</label><input type="text" id="newTechName" placeholder="ชื่อ-นามสกุล"></div>
@@ -334,6 +448,10 @@
         <code class="inline">SUPABASE_ANON_KEY</code> ที่ด้านบนของสคริปต์) — หาได้จาก Supabase Dashboard
         &rarr; Project Settings &rarr; API หากยังไม่ได้ตั้งค่า แอปจะสลับไปใช้ที่เก็บข้อมูลสำรองให้อัตโนมัติ
         (ดูสถานะด้านบน)
+      </p>
+      <p style="font-size:13px;color:var(--text-1);line-height:1.7;">
+        ฟีเจอร์ตารางมอบหมายงานต้องรันไฟล์ <code class="inline">supabase_migration_schedule.sql</code> ใน Supabase (SQL Editor) หนึ่งครั้ง
+        เพื่อสร้างตาราง <code class="inline">rt_assignments</code> และคอลัมน์ <code class="inline">rt_roster</code>
       </p>
     </div>
 
@@ -389,12 +507,51 @@ const CATEGORIES = [
 const ALL_ITEMS = CATEGORIES.flatMap(c => c.items.map(i => ({...i, catId:c.id, catName:c.name})));
 const DEFAULT_ROOMS = ['V1','V2','N1','N2','10','OR'];
 
+/* รายชื่อ RT + ตัวย่อ (ค่าตั้งต้น — แก้ไขได้ที่แท็บ "04 · ตั้งค่า") */
+const DEFAULT_ROSTER = [
+  {code:'WU', name:'วิฑูรย์ อุปมัย'},
+  {code:'AS', name:'อนันตญา เส็นขาว'},
+  {code:'CF', name:'ชนาภา ฟุ้งชูเกียรติ'},
+  {code:'NB', name:'นภัสวรรณ บุญนวล'},
+  {code:'NP', name:'ณัฐวุฒิ พรหมสาลี'},
+  {code:'PP', name:'โปรยพร พรหมช่วย'},
+  {code:'PK', name:'พิมพ์ลภัส กัลกะ'},
+];
+
+/* กติกาอ่านแถวในตารางมอบหมายงาน: ชื่อแถวคอลัมน์ A -> ห้องที่ต้องตรวจเช็ก (ค่าตั้งต้น)
+   - Emergency และ R10 ตั้งต้นเป็น V1 (เปลี่ยนเป็น 'N1' ได้ตรงนี้ หรือเปลี่ยนต่อรายการในแท็บ 03)
+   - แถวอื่น (Appointment, Line care, Stock, KPI/5S, Incharge ฯลฯ) ไม่ถูกนับ */
+const SCHEDULE_ROW_RULES = [
+  {re:/^n2$/i,                key:'N2',           room:'N2'},
+  {re:/^v1$/i,                key:'V1',           room:'V1'},
+  {re:/^v2$/i,                key:'V2',           room:'V2'},
+  {re:/^(r\.?10|10|room10)$/i,key:'R10',          room:'V1'},
+  {re:/^emerg/i,              key:'Emergency',    room:'V1'},
+  {re:/^or$/i,                key:'OR',           room:'OR'},
+  {re:/^observe/i,            key:'Observe (N1)', room:'N1'},
+];
+const LEAVE_ROW_RE = /^(vacation|leave|ลา)/i;
+
 let currentEntry = null;
 let allEntries = [];
+let allAssignments = [];
+let assignTableMissing = false;
 let charts = {};
 let techNames = [];
 let chiefNames = [];
 let rooms = [];
+let roster = [];
+
+/* ---------------- helpers ---------------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtLocal(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }   /* วันที่ตามเวลาเครื่อง (ไม่เพี้ยนเพราะ UTC) */
+function parseYMD(s){ const p = String(s).split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function todayStr(){ return fmtLocal(new Date()); }
+/* อัตราผ่านเกณฑ์ = P / (P+F) — ไม่นับ N/A */
+function calcRate(p, f){ const t = p+f; return t ? Math.round((p/t)*1000)/10 : null; }
+function fmtRate(r){ return r == null ? '–' : r + '%'; }
+function shortDM(s){ return s.slice(8)+'/'+s.slice(5,7); }
 
 /* ---------------- DB layer: Supabase (primary) with fallback ---------------- */
 const DB = (function(){
@@ -436,10 +593,23 @@ const KV = {
   }
 };
 
-function todayStr(){ return new Date().toISOString().slice(0,10); }
 function blankEntry(date, room){
   const items = {}; ALL_ITEMS.forEach(i => items[i.id] = null);
   return {date, room, items, issues: [], techName:'', techDate:todayStr(), chiefName:''};
+}
+
+/* ดึงข้อมูลทั้งหมดแบบแบ่งหน้า (Supabase จำกัด 1,000 แถวต่อครั้ง) */
+async function fetchAllRows(table, orderCols){
+  const out = []; const size = 1000;
+  for(let from=0; ; from+=size){
+    let q = DB.client.from(table).select('*');
+    orderCols.forEach(c => { q = q.order(c, {ascending:true}); });
+    const {data, error} = await q.range(from, from+size-1);
+    if(error) return {error, data:out};
+    out.push(...data);
+    if(data.length < size) break;
+  }
+  return {error:null, data:out};
 }
 
 /* ---------------- Entry <-> Supabase row mapping ---------------- */
@@ -481,8 +651,8 @@ async function dbGetEntry(date, room){
 }
 async function dbListAllEntries(){
   if(DB.mode === 'supabase'){
-    const {data, error} = await DB.client.from('checklist_entries').select('*').order('date', {ascending:true});
-    if(error){ console.error(error); return []; }
+    const {data, error} = await fetchAllRows('checklist_entries', ['date','room']);
+    if(error){ console.error(error); }
     return data.map(rowToEntry);
   }
   const keys = await KV.listKeys('entry:');
@@ -491,24 +661,75 @@ async function dbListAllEntries(){
   return out;
 }
 
+/* ---------------- Assignment (ตารางมอบหมายงาน) storage ---------------- */
+function rowToAssign(r){
+  return {id:r.id, date:r.date, rt:r.rt, srcRoom:r.src_room||'', room:r.room||'', working:r.working!==false,
+          note:r.note||'', edited:!!r.edited, manual:!!r.manual};
+}
+function assignToRow(a){
+  return {id:a.id, date:a.date, rt:a.rt, src_room:a.srcRoom||'', room:a.room||'', working:a.working!==false,
+          note:a.note||'', edited:!!a.edited, manual:!!a.manual, updated_at:new Date().toISOString()};
+}
+async function dbListAssignments(){
+  if(DB.mode === 'supabase'){
+    const {data, error} = await fetchAllRows('rt_assignments', ['date','id']);
+    if(error){ console.error(error); assignTableMissing = true; return []; }
+    assignTableMissing = false;
+    return data.map(rowToAssign);
+  }
+  assignTableMissing = false;
+  const v = await KV.get('assignments:all');
+  try{ return v ? JSON.parse(v) : []; }catch(e){ return []; }
+}
+async function dbUpsertAssignments(list){
+  if(!list.length) return true;
+  if(DB.mode === 'supabase'){
+    for(let i=0;i<list.length;i+=500){
+      const {error} = await DB.client.from('rt_assignments').upsert(list.slice(i,i+500).map(assignToRow), {onConflict:'id'});
+      if(error){ console.error(error); return false; }
+    }
+    return true;
+  }
+  const cur = await dbListAssignments();
+  const map = new Map(cur.map(a => [a.id, a]));
+  list.forEach(a => map.set(a.id, a));
+  return KV.set('assignments:all', JSON.stringify([...map.values()]));
+}
+async function dbDeleteAssignments(ids){
+  if(!ids.length) return true;
+  if(DB.mode === 'supabase'){
+    for(let i=0;i<ids.length;i+=100){
+      const {error} = await DB.client.from('rt_assignments').delete().in('id', ids.slice(i,i+100));
+      if(error){ console.error(error); return false; }
+    }
+    return true;
+  }
+  const cur = await dbListAssignments();
+  const del = new Set(ids);
+  return KV.set('assignments:all', JSON.stringify(cur.filter(a => !del.has(a.id))));
+}
+
 /* ---------------- Settings storage ---------------- */
 async function dbGetSettings(){
   if(DB.mode === 'supabase'){
     const {data, error} = await DB.client.from('app_settings').select('*').eq('id',1).maybeSingle();
-    if(error || !data) return {techNames:[], chiefNames:[], rooms:DEFAULT_ROOMS.slice()};
+    if(error || !data) return {techNames:[], chiefNames:[], rooms:DEFAULT_ROOMS.slice(), rtRoster:[]};
     return {
       techNames: data.tech_names || [],
       chiefNames: data.chief_names || [],
-      rooms: (data.rooms && data.rooms.length) ? data.rooms : DEFAULT_ROOMS.slice()
+      rooms: (data.rooms && data.rooms.length) ? data.rooms : DEFAULT_ROOMS.slice(),
+      rtRoster: Array.isArray(data.rt_roster) ? data.rt_roster : []
     };
   }
   const t = await KV.get('settings:techNames');
   const c = await KV.get('settings:chiefNames');
   const r = await KV.get('settings:rooms');
+  const ro = await KV.get('settings:rtRoster');
   return {
     techNames: t ? JSON.parse(t) : [],
     chiefNames: c ? JSON.parse(c) : [],
-    rooms: r ? JSON.parse(r) : DEFAULT_ROOMS.slice()
+    rooms: r ? JSON.parse(r) : DEFAULT_ROOMS.slice(),
+    rtRoster: ro ? JSON.parse(ro) : []
   };
 }
 async function dbSaveSettingsPatch(patch){
@@ -517,6 +738,7 @@ async function dbSaveSettingsPatch(patch){
     if('techNames' in patch) row.tech_names = patch.techNames;
     if('chiefNames' in patch) row.chief_names = patch.chiefNames;
     if('rooms' in patch) row.rooms = patch.rooms;
+    if('rtRoster' in patch) row.rt_roster = patch.rtRoster;
     const {error} = await DB.client.from('app_settings').upsert(row, {onConflict:'id'});
     if(error) console.error(error);
     return !error;
@@ -524,25 +746,46 @@ async function dbSaveSettingsPatch(patch){
   if('techNames' in patch) await KV.set('settings:techNames', JSON.stringify(patch.techNames));
   if('chiefNames' in patch) await KV.set('settings:chiefNames', JSON.stringify(patch.chiefNames));
   if('rooms' in patch) await KV.set('settings:rooms', JSON.stringify(patch.rooms));
+  if('rtRoster' in patch) await KV.set('settings:rtRoster', JSON.stringify(patch.rtRoster));
   return true;
 }
 
 async function loadAllSettings(){
   const s = await dbGetSettings();
   techNames = s.techNames; chiefNames = s.chiefNames; rooms = s.rooms;
+  roster = (s.rtRoster && s.rtRoster.length) ? s.rtRoster : DEFAULT_ROSTER.map(r => ({...r}));
   renderSettingsChips();
   populateDropdownsFromSettings();
 }
 
+/* ---------------- Roster helpers ---------------- */
+function normName(s){ return String(s||'').replace(/\s+/g,'').replace(/^(นางสาว|น\.ส\.|นาย|นาง)/,''); }
+function rtByName(name){
+  const n = normName(name);
+  if(!n) return null;
+  return roster.find(r => normName(r.name) === n)
+      || roster.find(r => { const m = normName(r.name); return m && (n.includes(m) || m.includes(n)); })
+      || null;
+}
+function rtByCode(code){ return roster.find(r => r.code === code) || null; }
+function allTechNames(){ return [...new Set([...techNames, ...roster.map(r => r.name)])]; }
+
+/* ---------------- Settings UI ---------------- */
 function renderChipList(containerId, list, onRemove){
   const el = document.getElementById(containerId);
   if(!list.length){ el.innerHTML = '<span class="settings-note">ยังไม่มีรายการ — เพิ่มด้านล่าง</span>'; return; }
-  el.innerHTML = list.map((name, idx) => `<span class="chip">${name}<button data-idx="${idx}">×</button></span>`).join('');
+  el.innerHTML = list.map((name, idx) => `<span class="chip">${esc(name)}<button data-idx="${idx}">×</button></span>`).join('');
   el.querySelectorAll('button[data-idx]').forEach(btn => {
     btn.addEventListener('click', () => onRemove(parseInt(btn.dataset.idx,10)));
   });
 }
 function renderSettingsChips(){
+  renderChipList('rosterChips', roster.map(r => `${r.code} · ${r.name}`), async (idx) => {
+    roster.splice(idx,1);
+    const ok = await dbSaveSettingsPatch({rtRoster:roster});
+    if(!ok) alert('บันทึกรายชื่อไม่สำเร็จ — ตรวจสอบว่ารัน supabase_migration_schedule.sql แล้ว');
+    renderSettingsChips(); populateDropdownsFromSettings();
+  });
   renderChipList('techNameChips', techNames, async (idx) => {
     techNames.splice(idx,1); await dbSaveSettingsPatch({techNames});
     renderSettingsChips(); populateDropdownsFromSettings();
@@ -557,6 +800,19 @@ function renderSettingsChips(){
   });
 }
 
+document.getElementById('btnAddRt').addEventListener('click', async () => {
+  const codeInp = document.getElementById('newRtCode');
+  const nameInp = document.getElementById('newRtName');
+  const code = codeInp.value.trim().toUpperCase();
+  const name = nameInp.value.trim();
+  if(!code || !name) return;
+  const ex = roster.find(r => r.code === code);
+  if(ex) ex.name = name; else roster.push({code, name});
+  const ok = await dbSaveSettingsPatch({rtRoster:roster});
+  if(!ok) alert('บันทึกรายชื่อไม่สำเร็จ — ตรวจสอบว่ารัน supabase_migration_schedule.sql แล้ว');
+  codeInp.value=''; nameInp.value='';
+  renderSettingsChips(); populateDropdownsFromSettings();
+});
 document.getElementById('btnAddTech').addEventListener('click', async () => {
   const inp = document.getElementById('newTechName');
   const val = inp.value.trim();
@@ -591,20 +847,36 @@ function setSelectValue(sel, value){
 function populateDropdownsFromSettings(){
   const techSel = document.getElementById('inTechName');
   const curTech = techSel.value;
-  techSel.innerHTML = '<option value="">-- เลือก --</option>' + techNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  techSel.innerHTML = '<option value="">-- เลือก --</option>' + allTechNames().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
   setSelectValue(techSel, curTech);
 
   const chiefSel = document.getElementById('inChiefName');
   const curChief = chiefSel.value;
-  chiefSel.innerHTML = '<option value="">-- เลือก --</option>' + chiefNames.map(n=>`<option value="${n}">${n}</option>`).join('');
+  chiefSel.innerHTML = '<option value="">-- เลือก --</option>' + chiefNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
   setSelectValue(chiefSel, curChief);
 
   const roomSel = document.getElementById('inRoom');
   const curRoom = roomSel.value;
-  roomSel.innerHTML = '<option value="">-- เลือกห้อง --</option>' + rooms.map(r=>`<option value="${r}">ห้อง ${r}</option>`).join('');
+  roomSel.innerHTML = '<option value="">-- เลือกห้อง --</option>' + rooms.map(r=>`<option value="${esc(r)}">ห้อง ${esc(r)}</option>`).join('');
   setSelectValue(roomSel, curRoom);
 
   populateRoomFilter();
+  populateScheduleSelects();
+}
+
+function populateScheduleSelects(){
+  const f = document.getElementById('schRtFilter');
+  const curF = f.value;
+  f.innerHTML = '<option value="">ทั้งหมด</option>' + roster.map(r=>`<option value="${esc(r.code)}">${esc(r.code)} · ${esc(r.name)}</option>`).join('');
+  f.value = roster.some(r => r.code === curF) ? curF : '';
+  const a = document.getElementById('schAddRt');
+  const curA = a.value;
+  a.innerHTML = roster.map(r=>`<option value="${esc(r.code)}">${esc(r.code)} · ${esc(r.name)}</option>`).join('');
+  if(curA) a.value = curA;
+  const rm = document.getElementById('schAddRoom');
+  const curR = rm.value;
+  rm.innerHTML = rooms.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');
+  if(curR) rm.value = curR;
 }
 
 /* ---------------- Checklist tab ---------------- */
@@ -687,9 +959,9 @@ function renderIssueRows(){
     const opts = ALL_ITEMS.map(i => `<option value="${i.id}" ${iss.item===i.id?'selected':''}>${i.id} ${i.label.slice(0,28)}...</option>`).join('');
     row.innerHTML = `
       <select data-f="item"><option value="">-- เลือกรายการ --</option>${opts}</select>
-      <textarea data-f="detail" placeholder="รายละเอียดปัญหา">${iss.detail||''}</textarea>
-      <textarea data-f="action" placeholder="การแก้ไข/แจ้งซ่อม">${iss.action||''}</textarea>
-      <input type="text" data-f="recorder" placeholder="ผู้บันทึก" value="${iss.recorder||''}">
+      <textarea data-f="detail" placeholder="รายละเอียดปัญหา">${esc(iss.detail||'')}</textarea>
+      <textarea data-f="action" placeholder="การแก้ไข/แจ้งซ่อม">${esc(iss.action||'')}</textarea>
+      <input type="text" data-f="recorder" placeholder="ผู้บันทึก" value="${esc(iss.recorder||'')}">
       <button class="icon-btn" data-del="${idx}">✕</button>`;
     row.querySelectorAll('[data-f]').forEach(el => {
       el.addEventListener('input', () => { currentEntry.issues[idx][el.dataset.f] = el.value; });
@@ -771,25 +1043,19 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.add('active');
     document.querySelector(`section[data-view="${btn.dataset.tab}"]`).classList.add('active');
     if(btn.dataset.tab === 'dashboard') refreshDashboard();
+    if(btn.dataset.tab === 'schedule') refreshSchedule();
   });
 });
 
-/* ---------------- Dashboard ---------------- */
-document.getElementById('rangePreset').addEventListener('change', (e) => {
-  const isCustom = e.target.value === 'custom';
-  document.getElementById('customStartWrap').style.display = isCustom ? 'flex' : 'none';
-  document.getElementById('customEndWrap').style.display = isCustom ? 'flex' : 'none';
-  computeAndRender();
-});
-document.getElementById('rangeStart').addEventListener('change', computeAndRender);
-document.getElementById('rangeEnd').addEventListener('change', computeAndRender);
-document.getElementById('roomFilter').addEventListener('change', computeAndRender);
-document.getElementById('btnRefresh').addEventListener('click', refreshDashboard);
-document.getElementById('btnExport').addEventListener('click', exportWordReport);
-document.getElementById('btnExportExcel').addEventListener('click', exportExcelReport);
-
-function getRangeBounds(){
-  const preset = document.getElementById('rangePreset').value;
+/* ---------------- Date ranges ---------------- */
+function presetLabel(preset, start, end){
+  const opts = {year:'numeric', month:'long'};
+  if(preset==='thisMonth' || preset==='lastMonth') return start.toLocaleDateString('th-TH', opts);
+  const s = start.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
+  const e = end.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
+  return `${s} – ${e}`;
+}
+function boundsFor(preset, sVal, eVal){
   const now = new Date();
   let start, end;
   if(preset === 'thisMonth'){
@@ -805,25 +1071,124 @@ function getRangeBounds(){
     start = new Date(now.getFullYear(), 0, 1);
     end = now;
   } else {
-    const s = document.getElementById('rangeStart').value;
-    const e = document.getElementById('rangeEnd').value;
-    start = s ? new Date(s) : new Date(now.getFullYear(), now.getMonth(), 1);
-    end = e ? new Date(e) : now;
+    start = sVal ? parseYMD(sVal) : new Date(now.getFullYear(), now.getMonth(), 1);
+    end = eVal ? parseYMD(eVal) : now;
   }
-  const fmt = d => d.toISOString().slice(0,10);
-  return {start: fmt(start), end: fmt(end), presetLabel: presetLabel(preset, start, end)};
+  return {start: fmtLocal(start), end: fmtLocal(end), label: presetLabel(preset, start, end)};
 }
-function presetLabel(preset, start, end){
-  const opts = {year:'numeric', month:'long'};
-  if(preset==='thisMonth' || preset==='lastMonth') return start.toLocaleDateString('th-TH', opts);
-  const s = start.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
-  const e = end.toLocaleDateString('th-TH', {year:'numeric',month:'short',day:'numeric'});
-  return `${s} – ${e}`;
+function getRangeBounds(){
+  const b = boundsFor(document.getElementById('rangePreset').value,
+                      document.getElementById('rangeStart').value,
+                      document.getElementById('rangeEnd').value);
+  return {start:b.start, end:b.end, presetLabel:b.label};
 }
+function getSchBounds(){
+  return boundsFor(document.getElementById('schPreset').value,
+                   document.getElementById('schStart').value,
+                   document.getElementById('schEnd').value);
+}
+
+/* ---------------- Assignment evaluation & RT statistics ---------------- */
+const STATUS_TH = {
+  exact:'ตรวจแล้ว', other:'ตรวจห้องอื่น', missed:'ไม่ได้ตรวจ',
+  off:'ไม่ได้ปฏิบัติงาน', pending:'รอตรวจ (วันนี้)', future:'ยังไม่ถึงวัน'
+};
+/* สถานะของแต่ละรายการมอบหมาย เทียบกับ Checklist ที่ลงชื่อ RT คนนั้นในวันเดียวกัน */
+function evaluateAssignments(){
+  const today = todayStr();
+  const entryRooms = {};
+  allEntries.forEach(e => {
+    const r = rtByName(e.techName);
+    if(!r) return;
+    const k = e.date + '|' + r.code;
+    (entryRooms[k] = entryRooms[k] || []).push(e.room || '');
+  });
+  const groups = {};
+  allAssignments.forEach(a => { const k = a.date+'|'+a.rt; (groups[k] = groups[k] || []).push(a); });
+  const status = {};
+  Object.keys(groups).forEach(k => {
+    const rows = groups[k];
+    const avail = (entryRooms[k] || []).slice();
+    rows.forEach(a => { if(!a.working) status[a.id] = 'off'; });
+    const left = [];
+    rows.filter(a => a.working).forEach(a => {
+      const i = avail.indexOf(a.room);
+      if(i >= 0){ avail.splice(i,1); status[a.id] = 'exact'; } else left.push(a);
+    });
+    left.forEach(a => {
+      if(avail.length){ avail.shift(); status[a.id] = 'other'; }
+      else status[a.id] = a.date > today ? 'future' : (a.date === today ? 'pending' : 'missed');
+    });
+  });
+  return status;
+}
+
+function computeRtStats(start, end){
+  const st = evaluateAssignments();
+  const today = todayStr();
+  const incl = document.getElementById('schIncludeToday').checked;
+  const byRt = {};
+  roster.forEach(r => { byRt[r.code] = {code:r.code, name:r.name, expected:0, exact:0, other:0, missed:0, off:0, missedDates:[]}; });
+  allAssignments.forEach(a => {
+    if(a.date < start || a.date > end) return;
+    const o = byRt[a.rt];
+    if(!o) return;
+    const s = st[a.id];
+    if(s === 'off'){ o.off++; return; }
+    if(a.date > today || (a.date === today && !incl)) return;
+    o.expected++;
+    if(s === 'exact') o.exact++;
+    else if(s === 'other') o.other++;
+    else { o.missed++; o.missedDates.push(a.date); }
+  });
+  const rows = Object.values(byRt).map(o => {
+    const done = o.exact + o.other;
+    return {...o, done, pct: o.expected ? Math.round((done/o.expected)*1000)/10 : null};
+  });
+  const tot = rows.reduce((t,o) => ({expected:t.expected+o.expected, exact:t.exact+o.exact, other:t.other+o.other,
+                                      missed:t.missed+o.missed, off:t.off+o.off}), {expected:0,exact:0,other:0,missed:0,off:0});
+  tot.done = tot.exact + tot.other;
+  tot.pct = tot.expected ? Math.round((tot.done/tot.expected)*1000)/10 : null;
+  return {rows, total:tot};
+}
+
+function renderRtStatsTable(wrapId, stats){
+  const wrap = document.getElementById(wrapId);
+  const hasData = allAssignments.length > 0;
+  if(!hasData){ wrap.innerHTML = '<div class="empty-msg">ยังไม่มีข้อมูลตารางมอบหมายงาน — อัปโหลดไฟล์ตารางที่แท็บ "03 · ตารางงาน & สถิติ RT"</div>'; return; }
+  const t = stats.total;
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
+    <th>RT</th><th>ต้องตรวจ (วัน)</th><th>ตรวจแล้ว</th><th>ตรงห้อง</th><th>ห้องอื่น</th><th>ไม่ได้ตรวจ</th><th>ไม่นับ</th><th>% การตรวจ</th><th>วันที่ไม่ได้ตรวจ</th>
+    </tr></thead><tbody>${stats.rows.map(o => `<tr>
+      <td><b>${esc(o.code)}</b> <span class="muted">${esc(o.name)}</span></td>
+      <td>${o.expected}</td><td>${o.done}</td><td>${o.exact}</td><td>${o.other}</td>
+      <td class="${o.missed>0?'tag-fail':''}">${o.missed}</td><td>${o.off}</td>
+      <td class="pct">${fmtRate(o.pct)}</td>
+      <td class="muted">${o.missedDates.map(shortDM).join(', ') || '–'}</td>
+    </tr>`).join('')}
+    <tr class="total-row"><td>รวมทุกคน</td><td>${t.expected}</td><td>${t.done}</td><td>${t.exact}</td><td>${t.other}</td>
+      <td>${t.missed}</td><td>${t.off}</td><td class="pct">${fmtRate(t.pct)}</td><td></td></tr>
+    </tbody></table></div>`;
+}
+
+/* ---------------- Dashboard ---------------- */
+document.getElementById('rangePreset').addEventListener('change', (e) => {
+  const isCustom = e.target.value === 'custom';
+  document.getElementById('customStartWrap').style.display = isCustom ? 'flex' : 'none';
+  document.getElementById('customEndWrap').style.display = isCustom ? 'flex' : 'none';
+  computeAndRender();
+});
+document.getElementById('rangeStart').addEventListener('change', computeAndRender);
+document.getElementById('rangeEnd').addEventListener('change', computeAndRender);
+document.getElementById('roomFilter').addEventListener('change', computeAndRender);
+document.getElementById('btnRefresh').addEventListener('click', refreshDashboard);
+document.getElementById('btnExport').addEventListener('click', exportWordReport);
+document.getElementById('btnExportExcel').addEventListener('click', exportExcelReport);
 
 async function refreshDashboard(){
   document.getElementById('dashStatus').textContent = 'กำลังโหลดข้อมูล...';
   allEntries = await dbListAllEntries();
+  allAssignments = await dbListAssignments();
   populateRoomFilter();
   document.getElementById('dashStatus').textContent = `โหลดแล้ว ${allEntries.length} รายการ`;
   computeAndRender();
@@ -833,7 +1198,7 @@ function populateRoomFilter(){
   const current = sel.value;
   const entryRooms = allEntries.map(e => e.room).filter(Boolean);
   const union = [...new Set([...rooms, ...entryRooms])].sort();
-  sel.innerHTML = '<option value="">ทั้งหมด</option>' + union.map(r=>`<option value="${r}">ห้อง ${r}</option>`).join('');
+  sel.innerHTML = '<option value="">ทั้งหมด</option>' + union.map(r=>`<option value="${esc(r)}">ห้อง ${esc(r)}</option>`).join('');
   sel.value = current;
 }
 
@@ -841,13 +1206,22 @@ function filteredEntries(){
   const {start, end} = getRangeBounds();
   const room = document.getElementById('roomFilter').value;
   return allEntries.filter(e => e.date >= start && e.date <= end && (!room || e.room === room))
-                    .sort((a,b)=> a.date.localeCompare(b.date));
+                    .sort((a,b)=> a.date.localeCompare(b.date) || (a.room||'').localeCompare(b.room||''));
 }
 
 function dateRangeEntries(){
   const {start, end} = getRangeBounds();
   return allEntries.filter(e => e.date >= start && e.date <= end)
                     .sort((a,b)=> a.date.localeCompare(b.date));
+}
+
+function countEntry(e){
+  let p=0, f=0, na=0;
+  ALL_ITEMS.forEach(it => {
+    const v = e.items ? e.items[it.id] : null;
+    if(v==='P') p++; else if(v==='F') f++; else if(v==='NA') na++;
+  });
+  return {p, f, na};
 }
 
 function computeRoomBreakdown(entries){
@@ -865,8 +1239,7 @@ function computeRoomBreakdown(entries){
     });
   });
   return Object.values(byRoom).map(r => {
-    const answered = r.p+r.f+r.na;
-    const passRate = answered ? Math.round((r.p/answered)*1000)/10 : 0;
+    const passRate = calcRate(r.p, r.f);
     const topCatEntry = Object.entries(r.catFail).sort((a,b)=>b[1]-a[1])[0];
     const topCatName = (topCatEntry && topCatEntry[1]>0) ? CATEGORIES.find(c=>c.id===topCatEntry[0]).name : '–';
     return {...r, passRate, topCatName};
@@ -875,38 +1248,40 @@ function computeRoomBreakdown(entries){
 
 function computeAndRender(){
   const entries = filteredEntries();
-  const {presetLabel:label} = getRangeBounds();
+  const {start, end, presetLabel:label} = getRangeBounds();
 
   let totalP=0, totalF=0, totalNA=0;
   const catFail = {}; CATEGORIES.forEach(c=>catFail[c.id]=0);
-  const dailyStats = {};
+  const dailyAgg = {};
   entries.forEach(e => {
-    let dp=0, df=0, dna=0;
+    const d = dailyAgg[e.date] || (dailyAgg[e.date] = {p:0, f:0, na:0});
     ALL_ITEMS.forEach(it => {
       const v = e.items ? e.items[it.id] : null;
-      if(v==='P'){totalP++; dp++;}
-      else if(v==='F'){totalF++; df++; catFail[it.catId]++;}
-      else if(v==='NA'){totalNA++; dna++;}
+      if(v==='P'){totalP++; d.p++;}
+      else if(v==='F'){totalF++; d.f++; catFail[it.catId]++;}
+      else if(v==='NA'){totalNA++; d.na++;}
     });
-    dailyStats[e.date] = {p:dp, f:df, na:dna};
   });
-  const totalAnswered = totalP+totalF+totalNA;
-  const passRate = totalAnswered ? Math.round((totalP/totalAnswered)*1000)/10 : 0;
+  const passRate = calcRate(totalP, totalF);
   const topCatId = Object.entries(catFail).sort((a,b)=>b[1]-a[1])[0];
   const topCatName = (topCatId && topCatId[1]>0) ? CATEGORIES.find(c=>c.id===topCatId[0]).name : '–';
 
   document.getElementById('kpiTotal').textContent = entries.length;
-  document.getElementById('kpiPassRate').textContent = passRate + '%';
+  document.getElementById('kpiPassRate').textContent = fmtRate(passRate);
   document.getElementById('kpiFails').textContent = totalF;
   document.getElementById('kpiTopCat').textContent = topCatName;
 
-  renderCharts(catFail, {p:totalP,f:totalF,na:totalNA}, dailyStats);
+  renderCharts(catFail, {p:totalP,f:totalF,na:totalNA}, dailyAgg);
+  renderDailyLog(entries);
   renderIssueTable(entries);
 
   const roomBreakdown = computeRoomBreakdown(dateRangeEntries());
   renderRoomBreakdown(roomBreakdown);
 
-  window.__dashState = {entries, label, catFail, totals:{p:totalP,f:totalF,na:totalNA}, passRate, topCatName, roomBreakdown};
+  const rtStats = computeRtStats(start, end);
+  renderRtStatsTable('dashRtStatsWrap', rtStats);
+
+  window.__dashState = {entries, label, start, end, catFail, totals:{p:totalP,f:totalF,na:totalNA}, passRate, topCatName, roomBreakdown, rtStats};
 }
 
 function renderRoomBreakdown(roomBreakdown){
@@ -928,17 +1303,17 @@ function renderRoomBreakdown(roomBreakdown){
 
   const wrap = document.getElementById('roomBreakdownWrap');
   if(!roomBreakdown.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีข้อมูล</div>'; return; }
-  wrap.innerHTML = `<table class="data-table"><thead><tr>
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
     <th>ห้อง</th><th>จำนวน Checklist</th><th>Pass</th><th>Fail</th><th>N/A</th>
     <th>อัตราผ่านเกณฑ์ (%)</th><th>หมวดที่พบ Fail บ่อยสุด</th>
     </tr></thead><tbody>${roomBreakdown.map(r=>`<tr>
-      <td>${r.room}</td><td>${r.count}</td><td>${r.p}</td>
+      <td>${esc(r.room)}</td><td>${r.count}</td><td>${r.p}</td>
       <td class="${r.f>0?'tag-fail':''}">${r.f}</td><td>${r.na}</td>
-      <td>${r.passRate}%</td><td>${r.topCatName}</td>
-    </tr>`).join('')}</tbody></table>`;
+      <td>${fmtRate(r.passRate)}</td><td>${esc(r.topCatName)}</td>
+    </tr>`).join('')}</tbody></table></div>`;
 }
 
-function renderCharts(catFail, totals, dailyStats){
+function renderCharts(catFail, totals, dailyAgg){
   const gridColor = '#e7f1fb';
   const tickColor = '#4c6c88';
   const catLabels = CATEGORIES.map(c=>c.id+'. '+c.nameEn);
@@ -962,11 +1337,8 @@ function renderCharts(catFail, totals, dailyStats){
     options:{responsive:true, plugins:{legend:{position:'bottom', labels:{color:'#122a41', font:{size:11}}}}}
   });
 
-  const dates = Object.keys(dailyStats).sort();
-  const trend = dates.map(d => {
-    const s = dailyStats[d]; const tot = s.p+s.f+s.na;
-    return tot ? Math.round((s.p/tot)*1000)/10 : null;
-  });
+  const dates = Object.keys(dailyAgg).sort();
+  const trend = dates.map(d => calcRate(dailyAgg[d].p, dailyAgg[d].f));
   const ctx3 = document.getElementById('chartTrend');
   if(charts.trend) charts.trend.destroy();
   charts.trend = new Chart(ctx3, {
@@ -979,20 +1351,37 @@ function renderCharts(catFail, totals, dailyStats){
   });
 }
 
+function renderDailyLog(entries){
+  const wrap = document.getElementById('dailyLogWrap');
+  if(!entries.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีข้อมูลในช่วงเวลานี้</div>'; return; }
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
+    <th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th>
+    <th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์</th><th>ปัญหาที่บันทึก</th>
+    </tr></thead><tbody>${entries.map(e => {
+      const c = countEntry(e);
+      return `<tr>
+      <td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td>
+      <td>${e.techName ? esc(e.techName) : '<span class="tag-fail">ไม่ได้ระบุ</span>'}</td>
+      <td>${esc(e.chiefName||'-')}</td>
+      <td>${c.p}</td><td class="${c.f>0?'tag-fail':''}">${c.f}</td><td>${c.na}</td>
+      <td>${fmtRate(calcRate(c.p,c.f))}</td><td>${(e.issues||[]).filter(i=>i.detail||i.item).length}</td>
+    </tr>`;}).join('')}</tbody></table></div>`;
+}
+
 function renderIssueTable(entries){
   const wrap = document.getElementById('issueTableWrap');
   const rows = [];
   entries.forEach(e => (e.issues||[]).forEach(iss => {
     if(!iss.detail && !iss.item) return;
-    rows.push({date:e.date, room:e.room, item:iss.item, detail:iss.detail, action:iss.action, recorder:iss.recorder});
+    rows.push({date:e.date, room:e.room, tech:e.techName, item:iss.item, detail:iss.detail, action:iss.action, recorder:iss.recorder});
   }));
   if(!rows.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีรายการปัญหาในช่วงเวลานี้</div>'; return; }
-  wrap.innerHTML = `<table class="data-table"><thead><tr>
-    <th>วันที่</th><th>ห้อง</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th>
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
+    <th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็ก (RT)</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th>
     </tr></thead><tbody>${rows.map(r=>`<tr>
-      <td>${r.date}</td><td>${r.room||'-'}</td><td class="tag-fail">${r.item||'-'}</td>
-      <td>${r.detail||'-'}</td><td>${r.action||'-'}</td><td>${r.recorder||'-'}</td>
-    </tr>`).join('')}</tbody></table>`;
+      <td>${esc(r.date)}</td><td>${esc(r.room||'-')}</td><td>${esc(r.tech||'-')}</td><td class="tag-fail">${esc(r.item||'-')}</td>
+      <td>${esc(r.detail||'-')}</td><td>${esc(r.action||'-')}</td><td>${esc(r.recorder||'-')}</td>
+    </tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------------- Word (.doc) export ---------------- */
@@ -1008,33 +1397,53 @@ function exportWordReport(){
   };
 
   const roomRows = (st.roomBreakdown||[]).map(r => `<tr>
-    <td>${r.room}</td><td style="text-align:center;">${r.count}</td><td style="text-align:center;">${r.p}</td>
+    <td>${esc(r.room)}</td><td style="text-align:center;">${r.count}</td><td style="text-align:center;">${r.p}</td>
     <td style="text-align:center;">${r.f}</td><td style="text-align:center;">${r.na}</td>
-    <td style="text-align:center;">${r.passRate}%</td><td>${r.topCatName}</td></tr>`).join('');
+    <td style="text-align:center;">${fmtRate(r.passRate)}</td><td>${esc(r.topCatName)}</td></tr>`).join('');
+
+  const dailyRows = st.entries.map(e => {
+    const c = countEntry(e);
+    return `<tr><td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td><td>${esc(e.techName||'(ไม่ได้ระบุ)')}</td><td>${esc(e.chiefName||'-')}</td>
+      <td style="text-align:center;">${c.p}</td><td style="text-align:center;">${c.f}</td><td style="text-align:center;">${c.na}</td>
+      <td style="text-align:center;">${fmtRate(calcRate(c.p,c.f))}</td></tr>`;
+  }).join('');
 
   const issueRowsHtml = [];
   st.entries.forEach(e => (e.issues||[]).forEach(iss => {
     if(!iss.detail && !iss.item) return;
     issueRowsHtml.push(`<tr>
-      <td>${e.date}</td><td>${e.room||'-'}</td><td>${iss.item||'-'}</td>
-      <td>${iss.detail||'-'}</td><td>${iss.action||'-'}</td><td>${iss.recorder||'-'}</td></tr>`);
+      <td>${esc(e.date)}</td><td>${esc(e.room||'-')}</td><td>${esc(e.techName||'-')}</td><td>${esc(iss.item||'-')}</td>
+      <td>${esc(iss.detail||'-')}</td><td>${esc(iss.action||'-')}</td><td>${esc(iss.recorder||'-')}</td></tr>`);
   }));
 
   const catFailRows = CATEGORIES.map(c => `<tr><td>${c.id}</td><td>${c.name}</td><td style="text-align:center;">${st.catFail[c.id]}</td></tr>`).join('');
+
+  const rt = st.rtStats;
+  const rtSection = (allAssignments.length && rt) ? `
+    <h3>6. สถิติการตรวจเช็กรายบุคคล (RT) เทียบกับตารางมอบหมายงาน</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr style="background:#eee;"><th>RT</th><th>ต้องตรวจ (วัน)</th><th>ตรวจแล้ว</th><th>ไม่ได้ตรวจ</th><th>ไม่นับ (ไม่ได้ปฏิบัติงาน)</th><th>% การตรวจ</th><th>วันที่ไม่ได้ตรวจ</th></tr>
+      ${rt.rows.map(o => `<tr><td>${esc(o.code)} ${esc(o.name)}</td><td style="text-align:center;">${o.expected}</td><td style="text-align:center;">${o.done}</td>
+        <td style="text-align:center;">${o.missed}</td><td style="text-align:center;">${o.off}</td><td style="text-align:center;">${fmtRate(o.pct)}</td>
+        <td>${o.missedDates.map(shortDM).join(', ') || '-'}</td></tr>`).join('')}
+      <tr style="background:#f5f5f5;"><td><b>รวมทุกคน</b></td><td style="text-align:center;">${rt.total.expected}</td><td style="text-align:center;">${rt.total.done}</td>
+        <td style="text-align:center;">${rt.total.missed}</td><td style="text-align:center;">${rt.total.off}</td><td style="text-align:center;">${fmtRate(rt.total.pct)}</td><td></td></tr>
+    </table>
+    <p style="font-size:12px;color:#555;">หมายเหตุ: % การตรวจ = ตรวจแล้ว ÷ ต้องตรวจ · นับเฉพาะวันที่ผ่านมาแล้ว และไม่นับรายการที่ระบุว่าไม่ได้ปฏิบัติงาน</p>` : '';
 
   const html = `
   <div style="font-family:'Tahoma','Angsana New',sans-serif;font-size:14px;color:#111;">
     <h2 style="margin-bottom:2px;">รายงานสรุปผลการตรวจเช็กความพร้อมอุปกรณ์ประจำวัน</h2>
     <h3 style="margin-top:2px;color:#444;">ห้องปฏิบัติการรังสีร่วมรักษา (MiSIR)</h3>
-    <p><b>ช่วงเวลา:</b> ${st.label} &nbsp;&nbsp; <b>วันที่ออกรายงาน:</b> ${new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}</p>
+    <p><b>ช่วงเวลา:</b> ${esc(st.label)} &nbsp;&nbsp; <b>วันที่ออกรายงาน:</b> ${new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}</p>
 
     <h3>1. สรุปภาพรวม</h3>
     <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
       <tr><td><b>จำนวน Checklist ที่บันทึก</b></td><td>${st.entries.length}</td></tr>
-      <tr><td><b>อัตราผ่านเกณฑ์เฉลี่ย (%)</b></td><td>${st.passRate}%</td></tr>
+      <tr><td><b>อัตราผ่านเกณฑ์เฉลี่ย (%) — คิดจาก Pass ÷ (Pass + Fail) ไม่รวม N/A</b></td><td>${fmtRate(st.passRate)}</td></tr>
       <tr><td><b>รายการ Fail สะสม</b></td><td>${st.totals.f}</td></tr>
-      <tr><td><b>รายการ N/A สะสม</b></td><td>${st.totals.na}</td></tr>
-      <tr><td><b>หมวดที่พบปัญหาบ่อยที่สุด</b></td><td>${st.topCatName}</td></tr>
+      <tr><td><b>รายการ N/A สะสม (ไม่นำมาคิดอัตราผ่านเกณฑ์)</b></td><td>${st.totals.na}</td></tr>
+      <tr><td><b>หมวดที่พบปัญหาบ่อยที่สุด</b></td><td>${esc(st.topCatName)}</td></tr>
     </table>
 
     <h3>2. จำนวนรายการ Fail แยกตามหมวดหมู่</h3>
@@ -1055,13 +1464,21 @@ function exportWordReport(){
     </table>
     ${chartImgs.room ? `<p><b>อัตราผ่านเกณฑ์ (%) แยกตามห้อง</b></p><img src="${chartImgs.room}" style="width:520px;"/>` : ''}
 
-    <h3>5. บันทึกปัญหาที่พบและการแก้ไข</h3>
+    <h3>5. บันทึกการตรวจเช็กรายวัน และผู้ตรวจเช็ก</h3>
+    <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็กประจำวัน (RT)</th><th>ผู้ตรวจสอบ (Chief RT)</th><th>Pass</th><th>Fail</th><th>N/A</th><th>อัตราผ่านเกณฑ์</th></tr>
+      ${dailyRows}
+    </table>
+
+    ${rtSection}
+
+    <h3>${rtSection ? '7' : '6'}. บันทึกปัญหาที่พบและการแก้ไข</h3>
     ${issueRowsHtml.length ? `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
-      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th></tr>
+      <tr style="background:#eee;"><th>วันที่</th><th>ห้อง</th><th>ผู้ตรวจเช็ก (RT)</th><th>รายการ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>ผู้บันทึก</th></tr>
       ${issueRowsHtml.join('')}
     </table>` : '<p>ไม่มีรายการปัญหาที่บันทึกในช่วงเวลานี้</p>'}
 
-    <h3 style="margin-top:30px;">6. การรับรองรายงาน</h3>
+    <h3 style="margin-top:30px;">${rtSection ? '8' : '7'}. การรับรองรายงาน</h3>
     <table style="width:100%;margin-top:20px;">
       <tr>
         <td style="width:50%;">ผู้จัดทำรายงาน: ....................................................<br><br>วันที่: ......./......./.......</td>
@@ -1088,70 +1505,348 @@ function exportExcelReport(){
   if(!st || !st.entries.length){ alert('ไม่มีข้อมูลในช่วงเวลาที่เลือก'); return; }
   if(typeof XLSX === 'undefined'){ alert('ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
 
-  /* Sheet 1: หน้าลงข้อมูล (data-entry style) — one row per checklist, incl. RT / Chief RT names */
+  /* Sheet 1: ข้อมูลตรวจเช็ก — one row per checklist, incl. RT / Chief RT names */
   const dataHeader = [
     'วันที่', 'ห้อง', 'ผู้ตรวจเช็กประจำวัน (RT)', 'วันที่ลงนาม', 'ผู้ตรวจสอบ (Chief RT)',
     ...ALL_ITEMS.map(it => it.id),
-    'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%)', 'จำนวนปัญหาที่บันทึก'
+    'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%) ไม่รวม N/A', 'จำนวนปัญหาที่บันทึก'
   ];
   const dataRows = st.entries.map(e => {
-    let p=0, f=0, na=0;
-    const itemVals = ALL_ITEMS.map(it => {
-      const v = e.items ? (e.items[it.id] || '') : '';
-      if(v==='P') p++; else if(v==='F') f++; else if(v==='NA') na++;
-      return v;
-    });
-    const answered = p+f+na;
-    const rate = answered ? Math.round((p/answered)*1000)/10 : '';
+    const itemVals = ALL_ITEMS.map(it => (e.items ? (e.items[it.id] || '') : ''));
+    const c = countEntry(e);
+    const rate = calcRate(c.p, c.f);
     return [
       e.date, e.room || '', e.techName || '', e.techDate || '', e.chiefName || '',
-      ...itemVals, p, f, na, rate, (e.issues||[]).length
+      ...itemVals, c.p, c.f, c.na, rate == null ? '' : rate, (e.issues||[]).length
     ];
   });
   const wsData = XLSX.utils.aoa_to_sheet([dataHeader, ...dataRows]);
   wsData['!cols'] = [
     {wch:11},{wch:8},{wch:22},{wch:12},{wch:22},
     ...ALL_ITEMS.map(()=>({wch:6})),
-    {wch:7},{wch:7},{wch:7},{wch:10},{wch:10}
+    {wch:7},{wch:7},{wch:7},{wch:14},{wch:10}
   ];
   wsData['!freeze'] = {xSplit:5, ySplit:1};
 
-  /* Sheet 2: คำอธิบายรายการตรวจสอบ (legend for the item-id columns above) */
+  /* Sheet: คำอธิบายรายการตรวจสอบ */
   const legendHeader = ['รหัสรายการ', 'หมวดหมู่', 'รายละเอียดรายการตรวจสอบ'];
   const legendRows = ALL_ITEMS.map(it => [it.id, it.catName, it.label]);
   const wsLegend = XLSX.utils.aoa_to_sheet([legendHeader, ...legendRows]);
   wsLegend['!cols'] = [{wch:10},{wch:26},{wch:60}];
 
-  /* Sheet 3: สรุปแยกตามห้อง */
-  const roomHeader = ['ห้อง', 'จำนวน Checklist', 'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%)', 'หมวดที่พบ Fail บ่อยสุด'];
-  const roomRows = (st.roomBreakdown||[]).map(r => [r.room, r.count, r.p, r.f, r.na, r.passRate, r.topCatName]);
+  /* Sheet: สรุปแยกตามห้อง */
+  const roomHeader = ['ห้อง', 'จำนวน Checklist', 'Pass', 'Fail', 'N/A', 'อัตราผ่านเกณฑ์ (%) ไม่รวม N/A', 'หมวดที่พบ Fail บ่อยสุด'];
+  const roomRows = (st.roomBreakdown||[]).map(r => [r.room, r.count, r.p, r.f, r.na, r.passRate == null ? '' : r.passRate, r.topCatName]);
   const wsRoom = XLSX.utils.aoa_to_sheet([roomHeader, ...roomRows]);
-  wsRoom['!cols'] = [{wch:10},{wch:16},{wch:8},{wch:8},{wch:8},{wch:16},{wch:30}];
+  wsRoom['!cols'] = [{wch:10},{wch:16},{wch:8},{wch:8},{wch:8},{wch:20},{wch:30}];
 
-  /* Sheet 4: บันทึกปัญหาที่พบและการแก้ไข (Issue log) */
-  const issueHeader = ['วันที่', 'ห้อง', 'รายการ', 'รายละเอียดปัญหา', 'การแก้ไข/แจ้งซ่อม', 'ผู้บันทึก'];
+  /* Sheet: บันทึกปัญหา (รวมชื่อ RT ผู้ตรวจเช็ก) */
+  const issueHeader = ['วันที่', 'ห้อง', 'ผู้ตรวจเช็ก (RT)', 'รายการ', 'รายละเอียดปัญหา', 'การแก้ไข/แจ้งซ่อม', 'ผู้บันทึก'];
   const issueRows = [];
   st.entries.forEach(e => (e.issues||[]).forEach(iss => {
     if(!iss.detail && !iss.item) return;
-    issueRows.push([e.date, e.room || '', iss.item || '', iss.detail || '', iss.action || '', iss.recorder || '']);
+    issueRows.push([e.date, e.room || '', e.techName || '', iss.item || '', iss.detail || '', iss.action || '', iss.recorder || '']);
   }));
   const wsIssue = XLSX.utils.aoa_to_sheet([issueHeader, ...issueRows]);
-  wsIssue['!cols'] = [{wch:11},{wch:8},{wch:9},{wch:36},{wch:36},{wch:18}];
+  wsIssue['!cols'] = [{wch:11},{wch:8},{wch:22},{wch:9},{wch:36},{wch:36},{wch:18}];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, wsData, 'ข้อมูลตรวจเช็ก');
   XLSX.utils.book_append_sheet(wb, wsRoom, 'สรุปแยกห้อง');
   XLSX.utils.book_append_sheet(wb, wsIssue, 'บันทึกปัญหา');
+
+  /* Sheets: สถิติ RT + รายละเอียดการมอบหมาย */
+  if(allAssignments.length && st.rtStats){
+    const rtHeader = ['ตัวย่อ','ชื่อ RT','ต้องตรวจ (วัน)','ตรวจแล้ว','ตรงห้อง','ห้องอื่น','ไม่ได้ตรวจ','ไม่นับ (ไม่ได้ปฏิบัติงาน)','% การตรวจ','วันที่ไม่ได้ตรวจ'];
+    const rtRows = st.rtStats.rows.map(o => [o.code, o.name, o.expected, o.done, o.exact, o.other, o.missed, o.off, o.pct == null ? '' : o.pct, o.missedDates.join(', ')]);
+    const t = st.rtStats.total;
+    rtRows.push(['', 'รวมทุกคน', t.expected, t.done, t.exact, t.other, t.missed, t.off, t.pct == null ? '' : t.pct, '']);
+    const wsRt = XLSX.utils.aoa_to_sheet([rtHeader, ...rtRows]);
+    wsRt['!cols'] = [{wch:9},{wch:24},{wch:14},{wch:10},{wch:9},{wch:9},{wch:11},{wch:22},{wch:11},{wch:34}];
+    XLSX.utils.book_append_sheet(wb, wsRt, 'สถิติ RT');
+
+    const evalSt = evaluateAssignments();
+    const asHeader = ['วันที่','RT','ชื่อ RT','ห้องตามตาราง','ห้องที่ตรวจเช็ก','สถานะ','หมายเหตุ'];
+    const asRows = allAssignments.filter(a => a.date >= st.start && a.date <= st.end)
+      .sort((x,y) => x.date.localeCompare(y.date) || x.rt.localeCompare(y.rt))
+      .map(a => [a.date, a.rt, (rtByCode(a.rt)||{}).name || '', a.srcRoom, a.room, STATUS_TH[evalSt[a.id]] || '', a.note || '']);
+    const wsAs = XLSX.utils.aoa_to_sheet([asHeader, ...asRows]);
+    wsAs['!cols'] = [{wch:11},{wch:7},{wch:24},{wch:16},{wch:14},{wch:18},{wch:28}];
+    XLSX.utils.book_append_sheet(wb, wsAs, 'รายละเอียดมอบหมาย');
+  }
   XLSX.utils.book_append_sheet(wb, wsLegend, 'คำอธิบายรายการ');
 
   const fname = `IR_Checklist_Data_${st.label.replace(/\s+/g,'_')}.xlsx`;
   XLSX.writeFile(wb, fname);
 }
 
+/* ============================================================
+   Schedule tab — อัปโหลดตารางมอบหมายงาน + แก้ไข + สถิติ
+   ============================================================ */
+
+/* PARSER-START */
+const THAI_MONTH_EN = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+
+function parseScheduleWorkbook(wb){
+  const out = {assignments:[], dates:[], sheets:[], warnings:[]};
+  const seen = new Set();
+  const rosterCodes = new Set(roster.map(r => r.code));
+
+  wb.SheetNames.forEach(name => {
+    const ws = wb.Sheets[name];
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+    const title = String((rows[0] && rows[0][0]) || '');
+    const m = title.match(/(\d{1,2})\s*([A-Za-z]{3,9})?\s*[-–]\s*(\d{1,2})\s*([A-Za-z]{3,9})?\s*(\d{4})/);
+    const hr = rows.findIndex(r => String(r[0]).trim().toLowerCase().replace(/\s+/g,'') === 'room/day');
+    if(!m || hr < 0){ out.warnings.push(`ข้ามชีต "${name}" — อ่านหัวตาราง/ช่วงวันที่ไม่ได้`); return; }
+
+    let y = parseInt(m[5],10); if(y > 2400) y -= 543;
+    const mon = s => s ? THAI_MONTH_EN[s.slice(0,3).toLowerCase()] : null;
+    const m2 = mon(m[4]) || mon(m[2]);
+    const m1 = mon(m[2]) || m2;
+    if(!m1 || !m2){ out.warnings.push(`ข้ามชีต "${name}" — อ่านเดือนจากชื่อชีตไม่ได้`); return; }
+    let curY = (m1 > m2) ? y-1 : y, curM = m1, prevDay = null;
+
+    /* คอลัมน์วัน (จันทร์–ศุกร์ ฯลฯ) และวันที่จริงของแต่ละคอลัมน์ */
+    const header = rows[hr], dayRow = rows[hr+1] || [];
+    const cols = [];
+    for(let c=1; c<header.length; c++){
+      if(!/^(mon|tue|wed|thu|fri|sat|sun)/i.test(String(header[c]).trim())) continue;
+      const v = dayRow[c];
+      let date = null;
+      if(typeof v === 'string' && /^\d{1,2}\.\d{1,2}\.\d{4}$/.test(v.trim())){
+        const p = v.trim().split('.').map(Number);
+        let yy = p[2]; if(yy > 2400) yy -= 543;
+        date = yy+'-'+pad2(p[1])+'-'+pad2(p[0]); curY = yy; curM = p[1]; prevDay = p[0];
+      } else {
+        let d = Number(v);
+        if(!(d >= 1)) continue;
+        if(d > 31 && XLSX.SSF){ const o = XLSX.SSF.parse_date_code(d); if(o){ date = o.y+'-'+pad2(o.m)+'-'+pad2(o.d); curY = o.y; curM = o.m; prevDay = o.d; } }
+        else {
+          if(prevDay != null && d < prevDay){ curM++; if(curM > 12){ curM = 1; curY++; } }
+          prevDay = d; date = curY+'-'+pad2(curM)+'-'+pad2(d);
+        }
+      }
+      if(date) cols.push({c, date});
+    }
+    if(!cols.length){ out.warnings.push(`ข้ามชีต "${name}" — ไม่พบแถววันที่`); return; }
+    cols.forEach(x => out.dates.push(x.date));
+
+    const codesIn = text => {
+      const found = new Set();
+      String(text||'').toUpperCase().replace(/[A-Z]+/g, tok => { if(rosterCodes.has(tok)) found.add(tok); return tok; });
+      return [...found];
+    };
+    const leaveByCol = {};
+    let count = 0;
+    for(let r = hr+2; r < rows.length; r++){
+      const label = String(rows[r][0]).trim();
+      if(!label) continue;
+      if(LEAVE_ROW_RE.test(label)){ cols.forEach(x => { leaveByCol[x.c] = new Set(codesIn(rows[r][x.c])); }); }
+    }
+    for(let r = hr+2; r < rows.length; r++){
+      const label = String(rows[r][0]).trim();
+      const rule = SCHEDULE_ROW_RULES.find(x => x.re.test(label.replace(/\s+/g,' ')));
+      if(!rule) continue;
+      cols.forEach(x => {
+        const cell = String(rows[r][x.c] || '');
+        if(!cell.trim()) return;
+        codesIn(cell).forEach(code => {
+          const id = `${x.date}|${code}|${rule.key}`;
+          if(seen.has(id)) return;
+          seen.add(id);
+          const half = (cell.toUpperCase().match(new RegExp(code + '\\s*(เช้า|บ่าย)')) || [])[1] || '';
+          const onLeave = leaveByCol[x.c] && leaveByCol[x.c].has(code);
+          out.assignments.push({
+            id, date:x.date, rt:code, srcRoom:rule.key, room:rule.room,
+            working: !onLeave,
+            note: onLeave ? 'ลา (จากตารางมอบหมายงาน)' : (half ? 'ครึ่งวัน'+half : ''),
+            edited:false, manual:false
+          });
+          count++;
+        });
+      });
+    }
+    out.sheets.push({name, title, from: cols[0].date, to: cols[cols.length-1].date, count});
+  });
+  out.dates = [...new Set(out.dates)].sort();
+  return out;
+}
+/* PARSER-END */
+
+function setSchStatus(msg, ok){
+  const el = document.getElementById('schEditStatus');
+  el.textContent = msg || ''; el.className = 'save-status' + (ok ? ' ok' : '');
+}
+
+async function refreshSchedule(){
+  document.getElementById('schStatus').textContent = 'กำลังโหลดข้อมูล...';
+  allEntries = await dbListAllEntries();
+  allAssignments = await dbListAssignments();
+  const banner = document.getElementById('schBanner');
+  if(assignTableMissing){
+    banner.style.display = 'block';
+    banner.innerHTML = '⚠ ยังไม่พบตาราง <code class="inline">rt_assignments</code> ใน Supabase — กรุณารันไฟล์ <code class="inline">supabase_migration_schedule.sql</code> ใน SQL Editor หนึ่งครั้ง แล้วกดรีเฟรชอีกครั้ง';
+  } else banner.style.display = 'none';
+  document.getElementById('schStatus').textContent = `โหลดแล้ว ${allAssignments.length} รายการมอบหมาย · ${allEntries.length} Checklist`;
+  populateRoomFilter();
+  renderScheduleView();
+}
+
+function renderScheduleView(){
+  const b = getSchBounds();
+  const stats = computeRtStats(b.start, b.end);
+  renderRtStatsTable('schStatsWrap', stats);
+
+  const ctx = document.getElementById('chartRtStats');
+  if(charts.rt) charts.rt.destroy();
+  charts.rt = new Chart(ctx, {
+    type:'bar',
+    data:{labels: stats.rows.map(o => o.code), datasets:[{label:'% การตรวจ', data: stats.rows.map(o => o.pct), backgroundColor:'#2f8fe0', borderRadius:4}]},
+    options:{responsive:true, plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:'#4c6c88'}, grid:{color:'#e7f1fb'}},
+      y:{ticks:{color:'#4c6c88'}, grid:{color:'#e7f1fb'}, min:0, max:100}
+    }}
+  });
+  renderAssignmentsTable(b);
+}
+
+function renderAssignmentsTable(b){
+  const wrap = document.getElementById('schAssignWrap');
+  const rtF = document.getElementById('schRtFilter').value;
+  const st = evaluateAssignments();
+  const list = allAssignments
+    .filter(a => a.date >= b.start && a.date <= b.end && (!rtF || a.rt === rtF))
+    .sort((x,y) => x.date.localeCompare(y.date) || x.rt.localeCompare(y.rt));
+  if(!list.length){ wrap.innerHTML = '<div class="empty-msg">ไม่มีรายการมอบหมายในช่วงเวลานี้ — อัปโหลดตารางด้านบน หรือเพิ่มรายการเอง</div>'; return; }
+  const roomOpts = cur => [...new Set([...rooms, cur].filter(Boolean))]
+    .map(r => `<option value="${esc(r)}" ${r===cur?'selected':''}>${esc(r)}</option>`).join('');
+  wrap.innerHTML = `<div class="tbl-scroll"><table class="data-table"><thead><tr>
+    <th>วันที่</th><th>RT</th><th>ห้องตามตาราง</th><th>ห้องที่ตรวจเช็ก</th><th>ไม่ได้ปฏิบัติงาน</th><th>หมายเหตุ</th><th>สถานะ</th><th></th>
+    </tr></thead><tbody>${list.map(a => {
+      const r = rtByCode(a.rt);
+      const s = st[a.id] || 'pending';
+      return `<tr data-id="${esc(a.id)}" class="${a.working ? '' : 'row-off'}">
+        <td>${esc(parseYMD(a.date).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'}))}</td>
+        <td><b>${esc(a.rt)}</b> <span class="muted">${esc(r ? r.name : '')}</span></td>
+        <td>${esc(a.srcRoom)}</td>
+        <td><select data-f="room">${roomOpts(a.room)}</select></td>
+        <td class="keep"><label class="chk"><input type="checkbox" data-f="off" ${a.working ? '' : 'checked'}> ไม่ได้ปฏิบัติงาน</label></td>
+        <td><input type="text" data-f="note" value="${esc(a.note)}" placeholder="หมายเหตุ"></td>
+        <td class="keep"><span class="badge st-${s}">${STATUS_TH[s]}</span></td>
+        <td class="keep">${a.manual ? '<button class="icon-btn" data-del="1" title="ลบรายการ">✕</button>' : ''}</td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+document.getElementById('schAssignWrap').addEventListener('change', async (ev) => {
+  const el = ev.target;
+  const tr = el.closest('tr[data-id]');
+  if(!tr || !el.dataset.f) return;
+  const a = allAssignments.find(x => x.id === tr.dataset.id);
+  if(!a) return;
+  if(el.dataset.f === 'room') a.room = el.value;
+  else if(el.dataset.f === 'off') a.working = !el.checked;
+  else if(el.dataset.f === 'note') a.note = el.value.trim();
+  a.edited = true;
+  setSchStatus('กำลังบันทึก...', false);
+  const ok = await dbUpsertAssignments([a]);
+  setSchStatus(ok ? '✓ บันทึกแล้ว' : '✗ บันทึกไม่สำเร็จ', ok);
+  renderScheduleView();
+});
+document.getElementById('schAssignWrap').addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-del]');
+  if(!btn) return;
+  const tr = btn.closest('tr[data-id]');
+  const id = tr.dataset.id;
+  const ok = await dbDeleteAssignments([id]);
+  if(ok) allAssignments = allAssignments.filter(x => x.id !== id);
+  setSchStatus(ok ? '✓ ลบแล้ว' : '✗ ลบไม่สำเร็จ', ok);
+  renderScheduleView();
+});
+
+document.getElementById('btnSchAdd').addEventListener('click', async () => {
+  const date = document.getElementById('schAddDate').value;
+  const rt = document.getElementById('schAddRt').value;
+  const room = document.getElementById('schAddRoom').value;
+  if(!date || !rt || !room){ setSchStatus('เลือกวันที่ / RT / ห้อง ให้ครบ', false); return; }
+  const base = `${date}|${rt}|manual`;
+  let id = base, n = 1;
+  while(allAssignments.some(x => x.id === id)) id = base + (++n);
+  const a = {id, date, rt, srcRoom:'เพิ่มเอง', room, working:true, note:'', edited:true, manual:true};
+  const ok = await dbUpsertAssignments([a]);
+  if(ok) allAssignments.push(a);
+  setSchStatus(ok ? '✓ เพิ่มแล้ว' : '✗ เพิ่มไม่สำเร็จ (ตรวจสอบว่ารัน migration แล้ว)', ok);
+  renderScheduleView();
+});
+
+document.getElementById('schPreset').addEventListener('change', (e) => {
+  const isCustom = e.target.value === 'custom';
+  document.getElementById('schStartWrap').style.display = isCustom ? 'flex' : 'none';
+  document.getElementById('schEndWrap').style.display = isCustom ? 'flex' : 'none';
+  renderScheduleView();
+});
+['schStart','schEnd','schRtFilter','schIncludeToday'].forEach(id => document.getElementById(id).addEventListener('change', renderScheduleView));
+document.getElementById('btnSchRefresh').addEventListener('click', refreshSchedule);
+
+document.getElementById('btnImportSchedule').addEventListener('click', async () => {
+  const status = document.getElementById('schImportStatus');
+  const log = document.getElementById('schImportLog');
+  const f = document.getElementById('schFile').files[0];
+  if(!f){ status.textContent = 'เลือกไฟล์ก่อน'; status.className = 'save-status'; return; }
+  if(typeof XLSX === 'undefined'){ alert('ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต'); return; }
+  status.textContent = 'กำลังอ่านไฟล์...'; status.className = 'save-status'; log.innerHTML = '';
+  try{
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const parsed = parseScheduleWorkbook(wb);
+    if(!parsed.dates.length){
+      status.textContent = '✗ อ่านตารางไม่ได้';
+      log.innerHTML = parsed.warnings.map(esc).join('<br>');
+      return;
+    }
+    allAssignments = await dbListAssignments();
+    if(assignTableMissing){ await refreshSchedule(); status.textContent = '✗ ยังไม่มีตาราง rt_assignments ใน Supabase'; return; }
+
+    const existing = new Map(allAssignments.map(a => [a.id, a]));
+    const newIds = new Set(parsed.assignments.map(a => a.id));
+    const toUpsert = []; let kept = 0;
+    parsed.assignments.forEach(a => {
+      const ex = existing.get(a.id);
+      if(ex && ex.edited){ kept++; return; }
+      toUpsert.push(a);
+    });
+    const dateSet = new Set(parsed.dates);
+    const stale = allAssignments.filter(a => dateSet.has(a.date) && !a.manual && !newIds.has(a.id));
+
+    status.textContent = 'กำลังบันทึก...';
+    const ok1 = await dbUpsertAssignments(toUpsert);
+    const ok2 = await dbDeleteAssignments(stale.map(a => a.id));
+    if(!(ok1 && ok2)){ status.textContent = '✗ บันทึกไม่สำเร็จ'; return; }
+
+    const perRt = {};
+    parsed.assignments.forEach(a => { perRt[a.rt] = (perRt[a.rt]||0)+1; });
+    const leaveN = parsed.assignments.filter(a => !a.working).length;
+    status.textContent = '✓ นำเข้าสำเร็จ'; status.className = 'save-status ok';
+    log.innerHTML =
+      `อ่านจาก ${parsed.sheets.length} ชีต (${parsed.dates[0]} ถึง ${parsed.dates[parsed.dates.length-1]}) · พบการมอบหมายของ RT ${parsed.assignments.length} รายการ` +
+      ` (${roster.map(r => esc(r.code)+' '+(perRt[r.code]||0)).join(' · ')})<br>` +
+      `ตั้งเป็น "ไม่ได้ปฏิบัติงาน" อัตโนมัติจากแถวลา ${leaveN} รายการ · คงรายการที่คุณแก้ไขเองไว้ ${kept} รายการ · ลบรายการเก่าที่ไม่อยู่ในตารางใหม่ ${stale.length} รายการ` +
+      (parsed.warnings.length ? '<br>' + parsed.warnings.map(esc).join('<br>') : '');
+    document.getElementById('schFile').value = '';
+    await refreshSchedule();
+  }catch(err){
+    console.error(err);
+    status.textContent = '✗ เกิดข้อผิดพลาดในการอ่านไฟล์'; status.className = 'save-status';
+    log.textContent = String(err && err.message || err);
+  }
+});
+
 /* ---------------- Init ---------------- */
 (async function init(){
   document.getElementById('inDate').value = todayStr();
   document.getElementById('inTechDate').value = todayStr();
+  document.getElementById('schAddDate').value = todayStr();
 
   const banner = document.getElementById('storageBanner');
   if(DB.mode === 'supabase'){
